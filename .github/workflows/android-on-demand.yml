@@ -1,0 +1,127 @@
+name: Android on demand
+on:
+  workflow_dispatch:
+    inputs:
+      repository:
+        description: 'Allowlisted source repository'
+        type: string
+        default: 'cortexAI-2025/apk-factory'
+      source_ref:
+        description: 'Branch name or full commit SHA'
+        type: string
+        default: 'main'
+      source_dir:
+        description: 'Android Gradle project directory'
+        type: string
+        default: 'examples/reference-android'
+      java:
+        description: 'JDK 17 or 21'
+        type: string
+        default: '17'
+      sdk:
+        description: 'Android platform API'
+        type: string
+        default: '34'
+      format:
+        description: 'apk or aab (debug variant)'
+        type: string
+        default: 'apk'
+  workflow_call:
+    inputs:
+      repository:
+        description: 'Allowlisted source repository'
+        type: string
+        default: 'cortexAI-2025/apk-factory'
+      source_ref:
+        description: 'Branch name or full commit SHA'
+        type: string
+        default: 'main'
+      source_dir:
+        description: 'Android Gradle project directory'
+        type: string
+        default: 'examples/reference-android'
+      java:
+        description: 'JDK 17 or 21'
+        type: string
+        default: '17'
+      sdk:
+        description: 'Android platform API'
+        type: string
+        default: '34'
+      format:
+        description: 'apk or aab (debug variant)'
+        type: string
+        default: 'apk'
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      REPO: ${{ inputs.repository }}
+      REF: ${{ inputs.source_ref }}
+      DIR: ${{ inputs.source_dir }}
+      JAVA: ${{ inputs.java }}
+      SDK: ${{ inputs.sdk }}
+      FORMAT: ${{ inputs.format }}
+    steps:
+      - name: Validate source and build parameters
+        shell: bash
+        run: |
+          set -eu
+          case "$REPO" in cortexAI-2025/apk-factory|AiWorkPay-SASU/AFUS-MA) ;; *) exit 1 ;; esac
+          [[ "$JAVA" =~ ^(17|21)$ && "$FORMAT" =~ ^(apk|aab)$ && "$SDK" =~ ^[1-9][0-9]$ ]]
+          [[ "$DIR" == "." || "$DIR" =~ ^[a-zA-Z0-9_-]+(/[a-zA-Z0-9_-]+)*$ ]]
+          if [[ "$REF" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "TARGET=$REF" >> "$GITHUB_ENV"
+          else
+            [[ "$REF" =~ ^[a-zA-Z0-9][a-zA-Z0-9._/-]*$ ]]
+            git check-ref-format "refs/heads/$REF"
+            echo "TARGET=refs/heads/$REF" >> "$GITHUB_ENV"
+          fi
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ${{ inputs.repository }}
+          ref: ${{ env.TARGET }}
+          persist-credentials: false
+      - name: Select project and SDK
+        run: |
+          set -eu
+          project=$(realpath -e -- "$DIR")
+          [[ "$project/" == "$GITHUB_WORKSPACE/"* && -f "$project/gradlew" ]]
+          echo "PROJECT=$project" >> "$GITHUB_ENV"
+          echo "SOURCE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-$SDK" platform-tools
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: ${{ inputs.java }}
+      - name: Build debug variant
+        run: |
+          cd "$PROJECT"
+          task=assembleDebug
+          if [[ "$FORMAT" == aab ]]; then task=bundleDebug; fi
+          bash ./gradlew --no-daemon clean "$task"
+      - name: Collect outputs and provenance
+        run: |
+          set -eu
+          cd "$PROJECT"
+          dest="$RUNNER_TEMP/android-delivery"
+          mkdir "$dest"
+          while IFS= read -r -d '' file; do
+            cp --parents -- "$file" "$dest/"
+          done < <(find . -type f -path "*/build/outputs/*" -iname "*debug*.$FORMAT" -print0)
+          cd "$dest"
+          mapfile -d '' files < <(find . -type f -print0 | sort -z)
+          (( ${#files[@]} > 0 ))
+          sha256sum -- "${files[@]}" > SHA256SUMS
+          jq -n --arg repo "$REPO" --arg revision "$SOURCE_SHA" --arg dir "$DIR" --arg java "$JAVA" --arg sdk "$SDK" --arg format "$FORMAT" --arg run "$GITHUB_RUN_ID" \
+            '{repository:$repo,commit:$revision,directory:$dir,java:$java,sdk:$sdk,format:$format,variant:"debug",run:$run}' > manifest.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: android-${{ inputs.format }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/android-delivery/
+          if-no-files-found: error
+          retention-days: 3
