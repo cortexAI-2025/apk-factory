@@ -22,6 +22,10 @@ on:
         description: 'Android platform API'
         type: string
         default: '34'
+      staging_origin:
+        description: 'UFUS only. HTTPS origin of the approved staging backend'
+        type: string
+        default: ''
       format:
         description: 'apk or aab (debug variant)'
         type: string
@@ -48,6 +52,10 @@ on:
         description: 'Android platform API'
         type: string
         default: '34'
+      staging_origin:
+        description: 'UFUS only. HTTPS origin of the approved staging backend'
+        type: string
+        default: ''
       format:
         description: 'apk or aab (debug variant)'
         type: string
@@ -65,6 +73,7 @@ jobs:
       DIR: ${{ inputs.source_dir }}
       JAVA: ${{ inputs.java }}
       SDK: ${{ inputs.sdk }}
+      STAGING_ORIGIN: ${{ inputs.staging_origin }}
       FORMAT: ${{ inputs.format }}
     steps:
       - name: Validate source and build parameters
@@ -74,6 +83,19 @@ jobs:
           case "$REPO" in cortexAI-2025/apk-factory|AiWorkPay-SASU/AFUS-MA) ;; *) exit 1 ;; esac
           [[ "$JAVA" =~ ^(17|21)$ && "$FORMAT" =~ ^(apk|aab)$ && "$SDK" =~ ^[1-9][0-9]$ ]]
           [[ "$DIR" == "." || "$DIR" =~ ^[a-zA-Z0-9_-]+(/[a-zA-Z0-9_-]+)*$ ]]
+          if [[ "$REPO" == AiWorkPay-SASU/AFUS-MA ]]; then
+            [[ "$GITHUB_REPOSITORY" == "$REPO" ]] || { echo "::error::Run private UFUS builds in the UFUS repository"; exit 1; }
+            [[ "$REF" =~ ^[0-9a-f]{40}$ && "$JAVA" == 21 && "$SDK" == 36 ]] || {
+              echo "::error::UFUS requires a reviewed full SHA, Java 21 and SDK 36"; exit 1;
+            }
+            [[ "$STAGING_ORIGIN" =~ ^https://[a-z0-9]([a-z0-9-]*[a-z0-9])?([.][a-z0-9]([a-z0-9-]*[a-z0-9])?)+$ ]]
+            host=${STAGING_ORIGIN#https://}
+            [[ "$host" != afus-ma.pro && "$host" != www.afus-ma.pro ]] || {
+              echo "::error::Choose a separate staging host"; exit 1;
+            }
+          else
+            [[ -z "$STAGING_ORIGIN" ]]
+          fi
           if [[ "$REF" =~ ^[0-9a-f]{40}$ ]]; then
             echo "TARGET=$REF" >> "$GITHUB_ENV"
           else
@@ -86,6 +108,40 @@ jobs:
           repository: ${{ inputs.repository }}
           ref: ${{ env.TARGET }}
           persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        if: inputs.repository == 'AiWorkPay-SASU/AFUS-MA'
+        with:
+          node-version: '22'
+      - name: Prepare UFUS Capacitor wrapper
+        if: inputs.repository == 'AiWorkPay-SASU/AFUS-MA'
+        run: |
+          set -eu
+          project=$(realpath -e -- "$DIR")
+          [[ "$project/" == "$GITHUB_WORKSPACE/"* && "$project" == */android ]]
+          cd "$(dirname "$project")"
+          test -f capacitor.config.json && test -f package-lock.json
+          node -e 'if (+process.versions.node.split(".")[0] < 22) process.exit(1)'
+          npm ci --no-audit --no-fund
+          node -e 'if (require("@capacitor/android/package.json").version !== "8.5.2") process.exit(1)'
+          jq -e --arg url "$STAGING_ORIGIN" --arg host "${STAGING_ORIGIN#https://}" '
+            select(.appId == "pro.afusma.app") |
+            .server.url=$url | .server.allowNavigation=[$host] |
+            .server.cleartext=false | .android.allowMixedContent=false
+          ' capacitor.config.json > "$RUNNER_TEMP/ufus-config.json"
+          cp "$RUNNER_TEMP/ufus-config.json" capacitor.config.json
+          web_dir=$(jq -er '.webDir' capacitor.config.json)
+          web_root=$(realpath -e -- "$web_dir")
+          [[ "$web_root/" == "$PWD/"* ]]
+          # The archived UFUS shell embeds the retry target in both fallback pages.
+          for page in "$web_root/index.html" "$web_root/offline.html"; do
+            if [[ -f "$page" ]]; then
+              sed -i "s|https://afus-ma[.]pro'|$STAGING_ORIGIN'|g" "$page"
+              if grep -Fq 'https://afus-ma.pro' "$page"; then
+                echo "::error::Inspect remaining production link in fallback page"; exit 1
+              fi
+            fi
+          done
+          ./node_modules/.bin/cap sync android
       - name: Select project and SDK
         run: |
           set -eu
@@ -93,7 +149,9 @@ jobs:
           [[ "$project/" == "$GITHUB_WORKSPACE/"* && -f "$project/gradlew" ]]
           echo "PROJECT=$project" >> "$GITHUB_ENV"
           echo "SOURCE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-$SDK" platform-tools
+          packages=("platforms;android-$SDK" platform-tools)
+          if [[ "$REPO" == AiWorkPay-SASU/AFUS-MA ]]; then packages+=(build-tools\;36.0.0); fi
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "${packages[@]}"
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
         with:
           distribution: temurin
@@ -116,9 +174,29 @@ jobs:
           cd "$dest"
           mapfile -d '' files < <(find . -type f -print0 | sort -z)
           (( ${#files[@]} > 0 ))
+          if [[ "$REPO" == AiWorkPay-SASU/AFUS-MA ]]; then
+            for file in "${files[@]}"; do
+              asset=assets/capacitor.config.json
+              if [[ "$FORMAT" == aab ]]; then asset="base/$asset"; fi
+              unzip -p "$file" "$asset" | jq -e --arg url "$STAGING_ORIGIN" '
+                .appId == "pro.afusma.app" and .server.url == $url and .server.cleartext == false
+              ' >/dev/null
+              if [[ "$FORMAT" == apk ]]; then
+                analyzer="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
+                [[ "$("$analyzer" manifest application-id "$file")" == pro.afusma.app ]]
+                permissions=$("$analyzer" manifest permissions "$file")
+                for permission in ACCESS_COARSE_LOCATION ACCESS_FINE_LOCATION; do
+                  grep -Fxq "android.permission.$permission" <<< "$permissions"
+                done
+                signer=$("$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$file")
+                grep -E '^Signer #1 certificate DN: .*CN=Android Debug(,|$)' <<< "$signer"
+                grep -Fx 'Verified using v2 scheme (APK Signature Scheme v2): true' <<< "$signer"
+              fi
+            done
+          fi
           sha256sum -- "${files[@]}" > SHA256SUMS
-          jq -n --arg repo "$REPO" --arg revision "$SOURCE_SHA" --arg dir "$DIR" --arg java "$JAVA" --arg sdk "$SDK" --arg format "$FORMAT" --arg run "$GITHUB_RUN_ID" \
-            '{repository:$repo,commit:$revision,directory:$dir,java:$java,sdk:$sdk,format:$format,variant:"debug",run:$run}' > manifest.json
+          jq -n --arg repo "$REPO" --arg revision "$SOURCE_SHA" --arg dir "$DIR" --arg java "$JAVA" --arg sdk "$SDK" --arg format "$FORMAT" --arg run "$GITHUB_RUN_ID" --arg origin "$STAGING_ORIGIN" \
+            '{repository:$repo,commit:$revision,directory:$dir,java:$java,sdk:$sdk,format:$format,variant:"debug",run:$run,stagingOrigin:$origin}' > manifest.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: android-${{ inputs.format }}-${{ github.run_id }}-${{ github.run_attempt }}
