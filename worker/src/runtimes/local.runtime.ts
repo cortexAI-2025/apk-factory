@@ -14,6 +14,13 @@ import * as fsp from 'fs/promises';
 import * as path from 'path';
 import { IRuntime, ContainerRunOptions, ContainerRunResult, RuntimeInfo } from './runtime.interface';
 
+/** JDK for a requested major: JAVA_HOME_<n>_X64 (GitHub runners), then the Debian/Ubuntu path. */
+export function javaHomeFor(major: string | undefined, env: NodeJS.ProcessEnv = process.env): string | undefined {
+  if (!major) return undefined;
+  const candidates = [env[`JAVA_HOME_${major}_X64`], env[`JAVA_HOME_${major}_ARM64`], `/usr/lib/jvm/java-${major}-openjdk-amd64`, `/usr/lib/jvm/java-${major}-openjdk-arm64`];
+  return candidates.find((c) => c && fs.existsSync(path.join(c, 'bin', 'java')));
+}
+
 function detectJavaHome(): string {
   if (process.env.JAVA_HOME && fs.existsSync(path.join(process.env.JAVA_HOME, 'bin', 'java'))) {
     return process.env.JAVA_HOME;
@@ -38,9 +45,9 @@ function newestBuildTools(androidHome: string): string | undefined {
   }
 }
 
-function buildEnv(): NodeJS.ProcessEnv {
+function buildEnv(javaMajor?: string): NodeJS.ProcessEnv {
   const androidHome = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT || '/opt/android-sdk';
-  const javaHome = detectJavaHome();
+  const javaHome = javaHomeFor(javaMajor) || detectJavaHome();
   const buildTools = newestBuildTools(androidHome);
   return {
     ...process.env,
@@ -100,7 +107,9 @@ export class LocalRuntime implements IRuntime {
       try { await fsp.chmod(path.join(projectPath, 'gradlew'), 0o755); } catch {}
     }
 
-    const env = buildEnv();
+    const javaMajor = (opts.extraEnv || []).map((e) => e.match(/^JAVA_VERSION=(\d+)$/)?.[1]).find(Boolean);
+    const env = buildEnv(javaMajor);
+    onLog(`[local] JAVA_HOME: ${env.JAVA_HOME}`, 'stdout');
     await fsp.mkdir(env.GRADLE_USER_HOME!, { recursive: true });
     await fsp.mkdir(env.HOME!, { recursive: true });
 

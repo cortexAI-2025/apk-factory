@@ -16,6 +16,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 # ── System dependencies (build stage only tools) ─────────────────────────────
 RUN apt-get update && apt-get install -y --no-install-recommends \
         openjdk-17-jdk-headless \
+        openjdk-21-jdk-headless \
         wget \
         unzip \
         git \
@@ -30,7 +31,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # ── Android SDK paths ─────────────────────────────────────────────────────────
 ENV ANDROID_HOME=/opt/android-sdk \
     ANDROID_SDK_ROOT=/opt/android-sdk \
-    JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+    JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 \
+    JAVA_HOME_17=/usr/lib/jvm/java-17-openjdk-amd64 \
+    JAVA_HOME_21=/usr/lib/jvm/java-21-openjdk-amd64
 
 ENV PATH="${JAVA_HOME}/bin:${ANDROID_HOME}/cmdline-tools/latest/bin:${ANDROID_HOME}/platform-tools:${ANDROID_HOME}/build-tools/37.0.0:${PATH}"
 
@@ -66,6 +69,18 @@ RUN yes | sdkmanager --licenses > /dev/null 2>&1 || true \
         "ndk;27.1.12297006" \
         "cmake;3.22.1" \
     && chmod -R o+rX ${ANDROID_HOME}
+
+# ── JDK gate: both JDKs must be present and report the expected major ────────
+# (arm64 images ship the same packages under *-arm64; the paths are relinked so
+# JAVA_HOME_17/21 stay valid on both architectures.)
+RUN set -eux; \
+    for v in 17 21; do \
+      d="/usr/lib/jvm/java-${v}-openjdk-$(dpkg --print-architecture)"; \
+      [ -e "/usr/lib/jvm/java-${v}-openjdk-amd64" ] || ln -s "$d" "/usr/lib/jvm/java-${v}-openjdk-amd64"; \
+      "/usr/lib/jvm/java-${v}-openjdk-amd64/bin/java" -version 2>&1 | grep -q "version \"${v}\." ; \
+    done; \
+    test -f "${ANDROID_HOME}/platforms/android-36/android.jar"; \
+    test -x "${ANDROID_HOME}/build-tools/36.0.0/apksigner"
 
 # The Gradle distribution requested by the project's wrapper is downloaded at build
 # time through the egress proxy (services.gradle.org is on the allow-list).

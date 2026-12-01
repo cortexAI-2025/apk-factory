@@ -7,6 +7,7 @@
 import { PipelineContext, StageResult } from '../types';
 import { detectFramework, mapFrameworkToProjectType } from '../../detection/framework-detector';
 import { Framework } from '../../detection/types';
+import { resolveJava, readGradleSources } from '../../detection/java-version';
 
 const MIN_CONFIDENCE = 0.5;
 
@@ -44,6 +45,14 @@ export async function stageDetect(ctx: PipelineContext): Promise<StageResult> {
   ctx.kotlinVersion = result.versions.kotlin;
   ctx.projectType = mapFrameworkToProjectType(result.framework);
 
+  let java;
+  try {
+    java = resolveJava(result.versions, await readGradleSources(ctx.projectRoot, ctx.gradleRoot), ctx.requestedJava);
+  } catch (err: any) {
+    return { ok: false, fatal: true, error: err.message };
+  }
+  ctx.javaVersion = java.java;
+
   await ctx.log('info', `Framework        : ${result.framework} (confidence ${(result.confidence * 100).toFixed(0)}%)`);
   await ctx.log('info', `Package manager  : ${result.packageManager ?? 'n/a'}`);
   if (result.versions.gradle)    await ctx.log('info', `Gradle version   : ${result.versions.gradle}`);
@@ -51,6 +60,9 @@ export async function stageDetect(ctx: PipelineContext): Promise<StageResult> {
   if (result.versions.agp)       await ctx.log('info', `AGP version      : ${result.versions.agp}`);
   if (result.versions.compileSdk) await ctx.log('info', `compileSdkVersion: ${result.versions.compileSdk}`);
   if (result.versions.minSdk)    await ctx.log('info', `minSdkVersion    : ${result.versions.minSdk}`);
+  if (result.versions.targetSdk) await ctx.log('info', `targetSdkVersion : ${result.versions.targetSdk}`);
+  await ctx.log('info', `Java             : ${java.java} (${java.reasons.join('; ')})`);
+  if (java.conflict) await ctx.log('warn', `Java conflict    : ${java.conflict}`);
   if (result.versions.reactNative) await ctx.log('info', `React Native     : ${result.versions.reactNative}`);
   if (result.versions.expoSdk)   await ctx.log('info', `Expo             : ${result.versions.expoSdk}`);
   if (result.versions.node)      await ctx.log('info', `Node (declared)  : ${result.versions.node}`);

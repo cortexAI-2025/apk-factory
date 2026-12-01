@@ -49,6 +49,7 @@ export interface FrameworkVersions {
   agp?: string;
   compileSdk?: number;
   minSdk?: number;
+  targetSdk?: number;
   buildToolsVersion?: string;
 }
 

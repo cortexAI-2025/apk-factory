@@ -33,6 +33,10 @@ export interface PipelineContext {
   gradleVersion?: string;
   sdkVersion?: number;
   kotlinVersion?: string;
+  /** JDK major the build runs on (17 or 21), chosen in stage 2. */
+  javaVersion?: 17 | 21;
+  /** Explicit JDK request ('17', '21' or 'auto'); detection decides when absent. */
+  requestedJava?: string;
   hasGradleWrapper: boolean;
 
   // Precise framework detection (worker/src/detection) — drives engine selection.

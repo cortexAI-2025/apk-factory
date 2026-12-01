@@ -83,6 +83,7 @@ export async function stageBuild(ctx: PipelineContext, job?: Job): Promise<Stage
         gradleCommand,
         shell,
         extraVolumes,
+        extraEnv:     ['--env', `JAVA_VERSION=${ctx.javaVersion ?? 17}`],
         timeoutMs:    STAGE_TIMEOUTS.BUILD,
         onLog: async (line) => {
           const level = parser.classifyLogLevel(line);

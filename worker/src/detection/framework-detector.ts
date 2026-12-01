@@ -354,6 +354,22 @@ async function extractGradleVersions(gradleRoot: string, versions: FrameworkVers
       const bt = content.match(/buildToolsVersion\s+["']([\d.]+)["']/)?.[1];
       if (bt) versions.buildToolsVersion = bt;
     }
+    if (!versions.targetSdk) {
+      const sdk = content.match(/targetSdkVersion\s+(\d+)/)?.[1] || content.match(/targetSdk\s*=?\s*(\d+)/)?.[1];
+      if (sdk) versions.targetSdk = parseInt(sdk, 10);
+    }
+  }
+
+  // 4. Capacitor/Cordova keep the SDK levels in variables.gradle (ext { compileSdkVersion = 36 }).
+  const vars = await readFileIfExists(path.join(gradleRoot, 'variables.gradle'));
+  if (vars) {
+    const num = (name: string) => {
+      const v = vars.match(new RegExp(`\\b${name}\\s*=\\s*(\\d+)`))?.[1];
+      return v ? parseInt(v, 10) : undefined;
+    };
+    versions.compileSdk ??= num('compileSdkVersion');
+    versions.targetSdk ??= num('targetSdkVersion');
+    versions.minSdk ??= num('minSdkVersion');
   }
 }
 

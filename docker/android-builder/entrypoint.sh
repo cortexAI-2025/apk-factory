@@ -11,6 +11,17 @@ set -uo pipefail
 WORKSPACE="${WORKSPACE:-/workspace}"
 cd "${WORKSPACE}"
 
+# ── JDK selection (JAVA_VERSION=17|21, chosen by the worker from the project) ─
+case "${JAVA_VERSION:-17}" in
+    17) export JAVA_HOME="${JAVA_HOME_17:-/usr/lib/jvm/java-17-openjdk-amd64}" ;;
+    21) export JAVA_HOME="${JAVA_HOME_21:-/usr/lib/jvm/java-21-openjdk-amd64}" ;;
+    *)  echo "[entrypoint] ERROR: unsupported JAVA_VERSION=${JAVA_VERSION} (17 or 21)"; exit 2 ;;
+esac
+if [ ! -x "${JAVA_HOME}/bin/java" ]; then
+    echo "[entrypoint] ERROR: JDK ${JAVA_VERSION:-17} missing at ${JAVA_HOME}"; exit 2
+fi
+export PATH="${JAVA_HOME}/bin:${PATH}"
+
 echo "[entrypoint] ──────────────────────────────────────────────────"
 echo "[entrypoint] APK Factory build sandbox"
 echo "[entrypoint] User      : $(id)"
