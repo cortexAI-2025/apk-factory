@@ -221,6 +221,17 @@ Builder image: built up to the new JDK/SDK gate; inside it JDK 17.0.21 and
 21.0.13 are present, `JAVA_VERSION=17|21` switches `JAVA_HOME`, `JAVA_VERSION=11`
 exits 2, platforms 29–37 and build-tools 36.0.0 are present.
 
-Not yet run: the workflow itself on GitHub-hosted runners (it can only be
-dispatched once it is on `main`; the self-test exercises it on push), and UFUS
-through the workflow (needs `SOURCE_REPO_TOKEN`, because AFUS-MA is private).
+On GitHub-hosted runners (branch `feature/serverless-build-engine` @ `4743f43`):
+
+| Run | Result |
+|---|---|
+| Universal build self-test 46741782638 — debug APK, JDK auto | SUCCESS: JDK 17 selected, v2 signature verified, all checks PASS |
+| same — release AAB, isolated signing | SUCCESS: build job produced an unsigned AAB without any secret; sign job (new VM, no project checkout) signed it, jar signature verified, not debuggable |
+| CI 46741782515 — typecheck/unit, ZIP → APK + emulator, Docker native, webview (Capacitor/Cordova), flutter | SUCCESS with the rebuilt builder image (JDK 17 + 21) |
+| CI 46741782515 — Docker react-native | first attempt FAILED on Maven Central HTTP 429 (rate limit while resolving `gson-2.9.1.pom`); re-run of the job: SUCCESS |
+| CI 46741782515 — Docker expo (experimental, non-blocking) | FAILED: `CXX1210 expo-modules-core … No compatible library found` (native CMake/prefab). Same error on run 46511397680, which does not contain these changes: pre-existing, not a regression |
+
+Not yet run: UFUS through the workflow itself. AFUS-MA is private, so the
+workflow needs a `SOURCE_REPO_TOKEN` secret (Contents: read on AFUS-MA), and
+`workflow_dispatch` is only available once `universal-build.yml` is on `main`.
+Until then UFUS can go through `workflow_call` from AFUS-MA (see above).
