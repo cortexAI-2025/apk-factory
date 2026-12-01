@@ -1,0 +1,338 @@
+# APK/AAB Factory — serverless build engine.
+#
+# Builds an Android APK or AAB from an allow-listed repository on a fresh
+# GitHub-hosted runner, with no permanent server. Same pipeline code as the
+# Docker worker (worker/dist/cli/factory-build.js runs stages extract → detect →
+# validate → scan → build → output).
+#
+# Triggers: manual (Actions tab), REST API (workflow_dispatch) and other
+# workflows (workflow_call). It never runs on push or pull_request.
+#
+# Security:
+#   - Inputs are validated by scripts/serverless/validate-request.sh against
+#     config/serverless-sources.txt at the factory commit being run.
+#   - Inputs reach shell steps through env only (no ${{ }} inside run: blocks).
+#   - Actions are pinned to commit SHAs. Token permissions: contents: read.
+#   - The build job runs project code and holds NO signing secret. Release
+#     artifacts leave it unsigned and are signed by the `sign` job on a fresh
+#     runner that never checks out or runs project code.
+#
+# Docs: docs/SERVERLESS_BUILD.md
+name: Universal build
+
+run-name: "build ${{ inputs.source_repository }} ${{ inputs.artifact }}/${{ inputs.mode }} ${{ inputs.request_id }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_repository: { description: 'Source repository (owner/name), must be allow-listed', required: true, type: string }
+      ref:               { description: 'Branch or tag to build', required: false, type: string, default: main }
+      commit:            { description: 'Exact commit SHA (40 hex). Wins over ref when set', required: false, type: string, default: '' }
+      framework:         { description: 'Expected framework', required: false, type: choice, default: auto, options: [auto, ANDROID_NATIVE, REACT_NATIVE_CLI, EXPO_MANAGED, EXPO_BARE, CAPACITOR, CORDOVA, FLUTTER] }
+      source_dir:        { description: 'Project directory inside the repository', required: false, type: string, default: '.' }
+      artifact:          { description: 'apk or aab', required: false, type: choice, default: apk, options: [apk, aab] }
+      mode:              { description: 'debug or release', required: false, type: choice, default: debug, options: [debug, release] }
+      java:              { description: 'JDK (auto = detected from the project)', required: false, type: choice, default: auto, options: [auto, '17', '21'] }
+      android_sdk:       { description: 'Android platform API level to install', required: false, type: string, default: '36' }
+      backend_url:       { description: 'Optional https URL exposed to the build as APK_FACTORY_BACKEND_URL', required: false, type: string, default: '' }
+      expect_package:    { description: 'Optional: fail unless the artifact has this applicationId', required: false, type: string, default: '' }
+      request_id:        { description: 'Optional caller id, shown in the run name and manifest', required: false, type: string, default: '' }
+  workflow_call:
+    inputs:
+      source_repository: { required: true, type: string }
+      ref:               { required: false, type: string, default: main }
+      commit:            { required: false, type: string, default: '' }
+      framework:         { required: false, type: string, default: auto }
+      source_dir:        { required: false, type: string, default: '.' }
+      artifact:          { required: false, type: string, default: apk }
+      mode:              { required: false, type: string, default: debug }
+      java:              { required: false, type: string, default: auto }
+      android_sdk:       { required: false, type: string, default: '36' }
+      backend_url:       { required: false, type: string, default: '' }
+      expect_package:    { required: false, type: string, default: '' }
+      request_id:        { required: false, type: string, default: '' }
+      factory_ref:       { description: 'apk-factory commit SHA to run (required when called from another repository)', required: false, type: string, default: '' }
+    secrets:
+      SOURCE_REPO_TOKEN:          { required: false }
+      SIGNING_KEYSTORE_BASE64:    { required: false }
+      SIGNING_KEYSTORE_PASSWORD:  { required: false }
+      SIGNING_KEY_ALIAS:          { required: false }
+      SIGNING_KEY_PASSWORD:       { required: false }
+    outputs:
+      artifact_name: { value: '${{ jobs.build.outputs.final_artifact }}' }
+      status:        { value: '${{ jobs.sign.outputs.status || jobs.build.outputs.status }}' }
+
+permissions:
+  contents: read
+
+concurrency:
+  group: universal-build-${{ github.run_id }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -eo pipefail {0}
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    outputs:
+      release: ${{ steps.req.outputs.release }}
+      status: ${{ steps.result.outputs.status }}
+      final_artifact: ${{ steps.names.outputs.final }}
+      build_artifact: ${{ steps.names.outputs.build }}
+      factory_sha: ${{ steps.factory.outputs.sha }}
+    steps:
+      - name: Resolve factory revision
+        id: factory
+        env:
+          FACTORY_REF: ${{ inputs.factory_ref }}
+          CALLER_REPO: ${{ github.repository }}
+          CALLER_SHA: ${{ github.sha }}
+        run: |
+          if [ -n "$FACTORY_REF" ]; then
+            [[ "$FACTORY_REF" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::factory_ref must be a 40-character commit SHA"; exit 1; }
+            echo "sha=$FACTORY_REF" >> "$GITHUB_OUTPUT"
+          elif [ "${CALLER_REPO,,}" = "cortexai-2025/apk-factory" ]; then
+            echo "sha=$CALLER_SHA" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::called from ${CALLER_REPO}: pass factory_ref (the same SHA as in 'uses:')"; exit 1
+          fi
+
+      - name: Checkout factory (trusted code)
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: cortexAI-2025/apk-factory
+          ref: ${{ steps.factory.outputs.sha }}
+          path: factory
+          persist-credentials: false
+
+      - name: Validate request
+        id: req
+        env:
+          REQ_REPOSITORY: ${{ inputs.source_repository }}
+          REQ_REF: ${{ inputs.ref }}
+          REQ_COMMIT: ${{ inputs.commit }}
+          REQ_FRAMEWORK: ${{ inputs.framework }}
+          REQ_SOURCE_DIR: ${{ inputs.source_dir }}
+          REQ_ARTIFACT: ${{ inputs.artifact }}
+          REQ_MODE: ${{ inputs.mode }}
+          REQ_JAVA: ${{ inputs.java }}
+          REQ_ANDROID_SDK: ${{ inputs.android_sdk }}
+          REQ_BACKEND_URL: ${{ inputs.backend_url }}
+          REQ_EXPECT_PACKAGE: ${{ inputs.expect_package }}
+          REQ_REQUEST_ID: ${{ inputs.request_id }}
+        run: bash factory/scripts/serverless/validate-request.sh factory/config/serverless-sources.txt "$GITHUB_OUTPUT"
+
+      - name: Artifact names
+        id: names
+        env:
+          RID: ${{ steps.req.outputs.request_id }}
+          RELEASE: ${{ steps.req.outputs.release }}
+        run: |
+          base="apk-factory-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}${RID:+-$RID}"
+          echo "final=$base" >> "$GITHUB_OUTPUT"
+          if [ "$RELEASE" = true ]; then echo "build=$base-unsigned" >> "$GITHUB_OUTPUT"; else echo "build=$base" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Checkout source (untrusted code, read-only token)
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: ${{ steps.req.outputs.repository }}
+          ref: ${{ steps.req.outputs.checkout_ref }}
+          token: ${{ secrets.SOURCE_REPO_TOKEN || github.token }}
+          path: source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Pin source commit
+        id: src
+        env:
+          WANT: ${{ steps.req.outputs.commit }}
+          DIR: ${{ steps.req.outputs.source_dir }}
+        run: |
+          sha="$(git -C source rev-parse HEAD)"
+          if [ -n "$WANT" ] && [ "$sha" != "$WANT" ]; then echo "::error::checked out $sha, expected $WANT"; exit 1; fi
+          root="$(realpath source)"; proj="$(realpath -m "source/$DIR")"
+          case "$proj/" in "$root"/*) ;; *) echo "::error::source_dir escapes the repository"; exit 1;; esac
+          [ -d "$proj" ] || { echo "::error::source_dir '$DIR' does not exist at $sha"; exit 1; }
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "Source commit: $sha"
+
+      - name: JDK 17 and 21
+        uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            21
+
+      - name: Node 22
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+
+      - name: Build factory worker
+        working-directory: factory/worker
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Plan (framework, JDK)
+        id: plan
+        env:
+          DIR: ${{ steps.req.outputs.source_dir }}
+          JAVA: ${{ steps.req.outputs.java }}
+        run: node factory/worker/dist/cli/factory-plan.js --source "source/$DIR" --java "$JAVA" --github-output "$GITHUB_OUTPUT"
+
+      - name: Flutter SDK (Flutter projects only)
+        if: steps.plan.outputs.needs_flutter == 'true'
+        uses: subosito/flutter-action@fd55f4c5af5b953cc57a2be44cb082c8f6635e8e # v2.21.0
+        with:
+          channel: stable
+
+      - name: Android SDK platforms
+        env:
+          SDK: ${{ steps.req.outputs.android_sdk }}
+          COMPILE_SDK: ${{ steps.plan.outputs.compile_sdk }}
+        run: |
+          mgr="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          pkgs=("platform-tools" "build-tools;36.0.0" "platforms;android-$SDK")
+          if [[ "$COMPILE_SDK" =~ ^[0-9]+$ ]] && [ "$COMPILE_SDK" != "$SDK" ]; then pkgs+=("platforms;android-$COMPILE_SDK"); fi
+          yes | "$mgr" --licenses > /dev/null || true
+          "$mgr" "${pkgs[@]}" > /dev/null
+          ls "$ANDROID_HOME/platforms"
+
+      - name: Build
+        id: build
+        env:
+          RUNTIME: local
+          DIR: ${{ steps.req.outputs.source_dir }}
+          REPO: ${{ steps.req.outputs.repository }}
+          SHA: ${{ steps.src.outputs.sha }}
+          FRAMEWORK: ${{ steps.req.outputs.framework }}
+          ARTIFACT: ${{ steps.req.outputs.artifact }}
+          MODE: ${{ steps.req.outputs.mode }}
+          JAVA: ${{ steps.req.outputs.java }}
+          PKG: ${{ steps.req.outputs.expect_package }}
+          TARGET_SDK: ${{ steps.req.outputs.android_sdk }}
+          APK_FACTORY_BACKEND_URL: ${{ steps.req.outputs.backend_url }}
+        run: |
+          node factory/worker/dist/cli/factory-build.js \
+            --source "source/$DIR" --out out \
+            --artifact "$ARTIFACT" --mode "$MODE" --java "$JAVA" \
+            --expect-framework "$FRAMEWORK" \
+            ${PKG:+--expect-package "$PKG"} \
+            --source-repo "$REPO" --source-ref "$SHA" --source-dir "$DIR" \
+            --defer-signing "$([ "$MODE" = release ] && echo true || echo false)"
+
+      - name: Result
+        id: result
+        if: always()
+        run: |
+          if [ -f out/build-manifest.json ]; then
+            node -e 'const m=require("./out/build-manifest.json");
+              const lines=[`### APK Factory — ${m.status}`, "", `Source: ${m.source.repository}@${m.source.commit} (${m.source.directory})`,
+              `Framework: ${m.toolchain.framework} · JDK ${m.toolchain.java}`, m.failure?`Failure: ${m.failure}`:"", "",
+              "| file | bytes | sha256 | package | version | target | signed |", "|---|---|---|---|---|---|---|",
+              ...m.artifacts.map(a=>`| ${a.file} | ${a.sizeBytes} | \`${a.sha256}\` | ${a.packageName} | ${a.versionName} (${a.versionCode}) | ${a.targetSdk} | ${a.signature.verified?a.signature.schemes.join(","):"pending/no"} |`)];
+              require("fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n")+"\n");
+              require("fs").appendFileSync(process.env.GITHUB_OUTPUT, `status=${m.status}\n`);'
+          else
+            echo "status=FAILED" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload build output
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ${{ steps.names.outputs.build }}
+          path: out/
+          if-no-files-found: error
+          retention-days: 14
+
+  sign:
+    name: Sign release (isolated)
+    needs: build
+    if: needs.build.outputs.release == 'true' && needs.build.outputs.status == 'BUILT_UNSIGNED'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: release-signing
+    outputs:
+      status: ${{ steps.signed.outputs.status }}
+    steps:
+      - name: Checkout factory (trusted code only — the project is never checked out here)
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: cortexAI-2025/apk-factory
+          ref: ${{ needs.build.outputs.factory_sha }}
+          path: factory
+          persist-credentials: false
+
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+
+      - name: Build factory worker
+        working-directory: factory/worker
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: build-tools for apksigner
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0" > /dev/null
+
+      - name: Download unsigned build
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: ${{ needs.build.outputs.build_artifact }}
+          path: out
+
+      - name: Sign and verify
+        id: signed
+        env:
+          KS_B64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.SIGNING_KEYSTORE_PASSWORD }}
+          KEYSTORE_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          umask 077
+          if [ -n "$KS_B64" ]; then
+            printf '%s' "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            export KEYSTORE_PATH="$RUNNER_TEMP/release.jks"
+          else
+            echo "::warning::No SIGNING_KEYSTORE_BASE64 secret: signing with a throw-away key (not uploadable to Google Play)"
+            unset KEYSTORE_PASSWORD KEYSTORE_ALIAS KEY_PASSWORD
+          fi
+          unset KS_B64
+          status=0
+          node factory/worker/dist/cli/factory-sign.js --dir out || status=$?
+          rm -f "$RUNNER_TEMP/release.jks"
+          echo "status=$([ $status -eq 0 ] && echo SUCCESS || echo FAILED)" >> "$GITHUB_OUTPUT"
+          exit $status
+
+      - name: Summary
+        if: always()
+        run: |
+          [ -f out/build-manifest.json ] || exit 0
+          node -e 'const m=require("./out/build-manifest.json");
+            const l=[`### Signing — ${m.status}`, `Key: ${m.signing.kind} — ${m.signing.note}`, "",
+            ...m.artifacts.map(a=>`- ${a.file}: \`${a.sha256}\` signer ${a.signature.signerSha256[0]||"none"} (${a.signature.verified?"verified":"NOT verified"})`)];
+            require("fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, l.join("\n")+"\n");'
+
+      - name: Upload signed artifact
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ${{ needs.build.outputs.final_artifact }}
+          path: out/
+          if-no-files-found: error
+          retention-days: 14

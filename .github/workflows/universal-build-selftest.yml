@@ -1,0 +1,55 @@
+# Regression test of the serverless build engine on GitHub-hosted runners:
+# calls universal-build.yml (workflow_call) on this repository's own public
+# reference project. No secret is needed: the source is public and release
+# signing falls back to a throw-away key. Runs only when the engine changes.
+name: Universal build self-test
+
+on:
+  push:
+    paths:
+      - '.github/workflows/universal-build*.yml'
+      - 'scripts/serverless/**'
+      - 'config/serverless-sources.txt'
+      - 'worker/src/cli/**'
+      - 'worker/src/inspect/**'
+      - 'worker/src/detection/**'
+  pull_request:
+    paths:
+      - '.github/workflows/universal-build*.yml'
+      - 'scripts/serverless/**'
+      - 'config/serverless-sources.txt'
+      - 'worker/src/cli/**'
+      - 'worker/src/inspect/**'
+      - 'worker/src/detection/**'
+
+permissions:
+  contents: read
+
+jobs:
+  native-debug-apk:
+    name: native · debug APK · JDK auto
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    uses: ./.github/workflows/universal-build.yml
+    with:
+      source_repository: ${{ github.repository }}
+      commit: ${{ github.sha }}
+      source_dir: examples/reference-android
+      framework: ANDROID_NATIVE
+      artifact: apk
+      mode: debug
+      java: auto
+      request_id: selftest-debug
+
+  native-release-aab:
+    name: native · release AAB · JDK auto · isolated signing
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    uses: ./.github/workflows/universal-build.yml
+    with:
+      source_repository: ${{ github.repository }}
+      commit: ${{ github.sha }}
+      source_dir: examples/reference-android
+      framework: ANDROID_NATIVE
+      artifact: aab
+      mode: release
+      java: auto
+      request_id: selftest-release

@@ -32,14 +32,19 @@ export async function stageOutput(ctx: PipelineContext): Promise<StageResult> {
   await ctx.log('info', `APK found: ${path.relative(ctx.projectRoot, apkPath)}`);
 
   let outputPath = apkPath;
-  try {
-    const signed = await signReleaseArtifact(apkPath);
-    outputPath = signed.path;
-    await ctx.log('info', signed.action === 'signed'
-      ? `Signed ${ctx.buildType} with the ${signed.source === 'env' ? 'KEYSTORE_PATH' : 'factory upload'} key (outside the sandbox)`
-      : 'Artifact already carries the project signature — factory key not applied');
-  } catch (err: any) {
-    return { ok: false, fatal: true, error: `Release signing failed: ${err.message}` };
+  // Serverless mode signs in a separate job that never runs project code (cli/factory-sign.ts).
+  if (process.env.APK_FACTORY_DEFER_SIGNING === '1') {
+    await ctx.log('info', 'Release signing deferred to the isolated signing job');
+  } else {
+    try {
+      const signed = await signReleaseArtifact(apkPath);
+      outputPath = signed.path;
+      await ctx.log('info', signed.action === 'signed'
+        ? `Signed ${ctx.buildType} with the ${signed.source === 'env' ? 'KEYSTORE_PATH' : 'factory upload'} key (outside the sandbox)`
+        : 'Artifact already carries the project signature — factory key not applied');
+    } catch (err: any) {
+      return { ok: false, fatal: true, error: `Release signing failed: ${err.message}` };
+    }
   }
 
   // ── 2. Validate APK size ──────────────────────────────────────────────────

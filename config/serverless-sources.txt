@@ -1,0 +1,8 @@
+# Source repositories the serverless build workflow (.github/workflows/universal-build.yml)
+# is allowed to check out and build. One entry per line: "owner/repo" or "owner/*".
+# Matching is case-insensitive. Anything not listed is refused before checkout.
+# Changing this file needs a reviewed commit on apk-factory: the workflow reads the
+# copy at the commit it runs from, never one supplied by the caller.
+AiWorkPay-SASU/AFUS-MA
+AiWorkPay-SASU/*
+cortexAI-2025/*
