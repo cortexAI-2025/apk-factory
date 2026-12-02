@@ -6,11 +6,17 @@ on:
       - 'worker/**'
       - '.github/workflows/worker-tests.yml'
       - 'scripts/smoke-build.mjs'
+      - 'scripts/serverless/**'
+      - 'config/**'
+      - 'mcp/**'
   push:
     paths:
       - 'worker/**'
       - '.github/workflows/worker-tests.yml'
       - 'scripts/smoke-build.mjs'
+      - 'scripts/serverless/**'
+      - 'config/**'
+      - 'mcp/**'
 
 permissions:
   contents: read
@@ -31,3 +37,19 @@ jobs:
       - run: npm test
         working-directory: worker
       - run: node --check scripts/smoke-build.mjs
+
+  mcp-tests:
+    name: MCP server (end to end over stdio)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund && npm run build
+        working-directory: worker
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: mcp
+      - run: npm test
+        working-directory: mcp

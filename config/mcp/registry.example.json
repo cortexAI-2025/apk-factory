@@ -1,0 +1,24 @@
+{
+  "_comment": "No secrets here. keySha256 = sha256 of the agent key (node mcp/scripts/new-agent-key.mjs). tokenEnv names the env var holding that client's GitHub token (Actions read/write on dispatch.repository only).",
+  "clients": {
+    "ufus": {
+      "repositories": ["AiWorkPay-SASU/afus-ma"],
+      "dispatch": { "kind": "client-caller", "repository": "AiWorkPay-SASU/afus-ma", "workflow": "apk-factory.yml", "ref": "main" },
+      "tokenEnv": "APK_FACTORY_TOKEN_UFUS",
+      "quota": { "buildsPerDay": 20, "concurrent": 2 },
+      "defaults": { "sourceDir": "mobile", "framework": "CAPACITOR", "expectPackage": "pro.afusma.app" }
+    },
+    "factory-public": {
+      "repositories": ["cortexAI-2025/apk-factory"],
+      "dispatch": { "kind": "factory", "repository": "cortexAI-2025/apk-factory", "workflow": "universal-build.yml", "ref": "main" },
+      "tokenEnv": "APK_FACTORY_TOKEN_FACTORY",
+      "quota": { "buildsPerDay": 30, "concurrent": 3 }
+    }
+  },
+  "agents": {
+    "cto":     { "keySha256": "REPLACE_WITH_SHA256_OF_KEY_0000000000000000000000000000000000000000", "clients": ["ufus", "factory-public"], "tools": ["*"] },
+    "builder": { "keySha256": "REPLACE_WITH_SHA256_OF_KEY_0000000000000000000000000000000000000000", "clients": ["ufus", "factory-public"], "tools": ["detect_framework", "validate_project", "request_build", "get_build_status", "cancel_build", "get_build_artifacts", "verify_artifact"] },
+    "qa":      { "keySha256": "REPLACE_WITH_SHA256_OF_KEY_0000000000000000000000000000000000000000", "clients": ["ufus", "factory-public"], "tools": ["detect_framework", "validate_project", "get_build_status", "get_build_artifacts", "verify_artifact"] },
+    "redlac":  { "keySha256": "REPLACE_WITH_SHA256_OF_KEY_0000000000000000000000000000000000000000", "clients": ["ufus"], "tools": ["detect_framework", "validate_project", "get_build_status", "verify_artifact"] }
+  }
+}
