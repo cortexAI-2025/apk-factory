@@ -1,0 +1,2 @@
+  mCurrentFocus=Window{c8a05f4 u0 com.apkfactory.reference/com.apkfactory.reference.MainActivity}
+  mFocusedApp=ActivityRecord{fe8b6ee u0 com.apkfactory.reference/.MainActivity t8}
