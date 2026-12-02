@@ -17,6 +17,9 @@ on:
       - 'worker/src/engines/**'
       - 'worker/src/pipeline/**'
       - 'worker/src/signing/**'
+      - 'worker/src/runtimes/**'
+      - 'worker/src/security/**'
+      - 'worker/package-lock.json'
   pull_request:
     paths:
       - '.github/workflows/universal-build*.yml'
@@ -28,6 +31,9 @@ on:
       - 'worker/src/engines/**'
       - 'worker/src/pipeline/**'
       - 'worker/src/signing/**'
+      - 'worker/src/runtimes/**'
+      - 'worker/src/security/**'
+      - 'worker/package-lock.json'
 
 permissions:
   contents: read
