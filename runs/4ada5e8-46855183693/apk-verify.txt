@@ -1,0 +1,23 @@
+build-tools: /usr/local/lib/android/sdk/build-tools/37.0.0
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+V2 Signer: certificate DN: C=US, O=Android, CN=Android Debug
+V2 Signer: certificate SHA-256 digest: 76ab2e21e9f91b179158446af3f59045fd08314cf1f927e3ff55a90fc4876754
+V2 Signer: certificate SHA-1 digest: c2d34e3dc2546e36cf679870f2b61da6b9f9ac23
+V2 Signer: certificate MD5 digest: 694392abedb20d149aca037d19de5f45
+V2 Signer: key algorithm: RSA
+V2 Signer: key size (bits): 2048
+V2 Signer: public key SHA-256 digest: c0fae0f6967a523cf6f564bcaa7f76561aae1e9a26afcc0a0f62a7a2a924e030
+V2 Signer: public key SHA-1 digest: 3ce6a618effb964761fa6455e216456d88f37e05
+V2 Signer: public key MD5 digest: 66342e3f0398a30b35a54902b8fc3251
+package: name='com.apkfactory.reference' versionCode='1' versionName='1.0' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
+targetSdkVersion:'34'
+launchable-activity: name='com.apkfactory.reference.MainActivity'  label='' icon=''
+✓ debug-signed APK, package com.apkfactory.reference
