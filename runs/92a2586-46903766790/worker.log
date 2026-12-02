@@ -1,0 +1,400 @@
+[2026-12-02T14:50:31.460Z] [32minfo[39m: [11449f7d-ba49-4d06-b1eb-358b040c846e] > Task :app:dexBuilderDebug
+[2026-12-02T14:50:31.461Z] [32minfo[39m: [11449f7d-ba49-4d06-b1eb-358b040c846e] > Task :app:mergeDebugGlobalSynthetics
+[2026-12-02T14:50:31.462Z] [32minfo[39m: [11449f7d-ba49-4d06-b1eb-358b040c846e] > Task :app:writeDebugAppMetadata
+[2026-12-02T14:50:31.462Z] [32minfo[39m: [11449f7d-ba49-4d06-b1eb-358b040c846e] > Task :app:writeDebugSigningConfigVersions
+[2026-12-02T14:50:31.653Z] [32minfo[39m: [11449f7d-ba49-4d06-b1eb-358b040c846e] > Task :app:mergeProjectDexDebug
+[2026-12-02T14:50:31.746Z] [32minfo[39m: [11449f7d-ba49-4d06-b1eb-358b040c846e] > Task :app:packageDebug
+[2026-12-02T14:50:31.747Z] [32minfo[39m: [11449f7d-ba49-4d06-b1eb-358b040c846e] > Task :app:createDebugApkListingFileRedirect
+[2026-12-02T14:50:31.748Z] [32minfo[39m: [11449f7d-ba49-4d06-b1eb-358b040c846e] > Task :app:assembleDebug
+[2026-12-02T14:50:31.749Z] [32minfo[39m: [11449f7d-ba49-4d06-b1eb-358b040c846e] BUILD SUCCESSFUL in 41s
+[2026-12-02T14:50:32.285Z] [32minfo[39m: [11449f7d-ba49-4d06-b1eb-358b040c846e] BUILD SUCCESSFUL (42.2s, runtime=docker)
+[2026-12-02T14:50:32.289Z] [32minfo[39m: [11449f7d-ba49-4d06-b1eb-358b040c846e] Running stage: OUTPUTTING
+[2026-12-02T14:50:32.296Z] [32minfo[39m: [11449f7d-ba49-4d06-b1eb-358b040c846e] ─── Stage 6/6: OUTPUT ──────────────────────────────
+[2026-12-02T14:50:32.315Z] [32minfo[39m: [11449f7d-ba49-4d06-b1eb-358b040c846e] Found 1 debug APK(s):
+[2026-12-02T14:50:32.320Z] [32minfo[39m: [11449f7d-ba49-4d06-b1eb-358b040c846e]   ★ app/build/outputs/apk/debug/app-debug.apk — variant debug, universal, 0.01 MB, sha256 439e92f2be44837a5190b1c1863b0d16a302586cc6b6fab4a2730f3fd30c2750
+[2026-12-02T14:50:32.332Z] [32minfo[39m: [11449f7d-ba49-4d06-b1eb-358b040c846e] ✓ 1 artifact(s) uploaded
+[2026-12-02T14:50:32.335Z] [32minfo[39m: [11449f7d-ba49-4d06-b1eb-358b040c846e] Cleaning up workspace...
+[2026-12-02T14:50:32.340Z] [33mwarn[39m: [11449f7d-ba49-4d06-b1eb-358b040c846e] Workspace cleanup failed: EACCES: permission denied, rmdir '/workspace/.gradle/8.2.1'
+[2026-12-02T14:50:32.349Z] [32minfo[39m: [11449f7d-ba49-4d06-b1eb-358b040c846e] Pipeline complete. APK: http://localhost:4000/api/v1/projects/865e3a7c-5f2e-4cd9-a1b7-36915b3d2dd6/builds/11449f7d-ba49-4d06-b1eb-358b040c846e/artifacts/bb4616e5-fe86-4632-bb3b-f42ebc3bd82f/download
+[2026-12-02T14:50:32.355Z] [32minfo[39m: Job 1 completed successfully
+[2026-12-02T14:50:34.729Z] [32minfo[39m: Processing build job 2 {"buildId":"b71b0998-a8f4-40c5-ac9e-1c431d18b93c"}
+[2026-12-02T14:50:34.730Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] BuildExecutor.run — type=DEBUG autoFix=true
+[2026-12-02T14:50:34.738Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] Running stage: EXTRACTING
+[2026-12-02T14:50:34.745Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] ─── Stage 1/6: EXTRACT ─────────────────────────────
+[2026-12-02T14:50:34.776Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] Prepared isolated workspace: /workspace
+[2026-12-02T14:50:34.780Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] Running stage: DETECTING
+[2026-12-02T14:50:34.786Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] ─── Stage 2/6: DETECT ──────────────────────────────
+[2026-12-02T14:50:34.795Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] Framework        : ANDROID_NATIVE (confidence 100%)
+[2026-12-02T14:50:34.798Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] Package manager  : n/a
+[2026-12-02T14:50:34.800Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] Gradle version   : 8.2.1
+[2026-12-02T14:50:34.803Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] AGP version      : 8.2.2
+[2026-12-02T14:50:34.805Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] compileSdkVersion: 34
+[2026-12-02T14:50:34.808Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] minSdkVersion    : 24
+[2026-12-02T14:50:34.810Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] targetSdkVersion : 34
+[2026-12-02T14:50:34.813Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] Java             : 17 (AGP 8.2.2 needs JDK 17+)
+[2026-12-02T14:50:34.817Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] Native language  : JAVA
+[2026-12-02T14:50:34.826Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] Detected ANDROID_NATIVE (confidence 100%) from: app/build.gradle declares an Android plugin; gradlew wrapper present.
+[2026-12-02T14:50:34.828Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] Running stage: VALIDATING
+[2026-12-02T14:50:34.833Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] ─── Stage 3/6: VALIDATE ────────────────────────────
+[2026-12-02T14:50:34.836Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] ✓ gradlew found and made executable
+[2026-12-02T14:50:34.840Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] ✓ gradle-wrapper.properties found
+[2026-12-02T14:50:34.843Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] ✓ build.gradle found at project root
+[2026-12-02T14:50:34.847Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] ✓ app/build.gradle found
+[2026-12-02T14:50:34.851Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] ✓ AndroidManifest.xml found
+[2026-12-02T14:50:34.854Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] ✓ settings.gradle found
+[2026-12-02T14:50:34.856Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] Gradle command: ./gradlew assembleDebug
+[2026-12-02T14:50:34.859Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] Validation passed (0 warning(s))
+[2026-12-02T14:50:34.863Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] Running stage: SCANNING
+[2026-12-02T14:50:34.869Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] ─── Stage 4/6: SCAN ────────────────────────────────
+[2026-12-02T14:50:34.872Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] Scanning: /workspace
+[2026-12-02T14:50:34.884Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] Scanned 11 file(s) (76 KB)
+[2026-12-02T14:50:34.887Z] [33mwarn[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] ℹ️ [MEDIUM] EXECUTABLE_SCRIPT_OR_LIBRARY in gradlew.bat: Bundled .bat file (executed only inside the sandbox)
+[2026-12-02T14:50:34.890Z] [33mwarn[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] 1 low/medium warning(s) — build continues
+[2026-12-02T14:50:34.892Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] Running stage: BUILDING
+[2026-12-02T14:50:34.895Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] ─── Stage 5/6: BUILD ───────────────────────────────
+[2026-12-02T14:50:34.898Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] Runtime: docker (isolation=process)
+[2026-12-02T14:50:34.901Z] [33mwarn[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] Maven offline cache: not found — builds require network access (disable --network=none)
+[2026-12-02T14:50:34.906Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] Engine: ANDROID_NATIVE
+[2026-12-02T14:51:07.658Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:preBuild UP-TO-DATE
+[2026-12-02T14:51:07.659Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:preDebugBuild
+[2026-12-02T14:51:07.662Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+[2026-12-02T14:51:07.755Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:checkDebugAarMetadata
+[2026-12-02T14:51:07.756Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:javaPreCompileDebug
+[2026-12-02T14:51:07.757Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:generateDebugResValues
+[2026-12-02T14:51:07.855Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:mapDebugSourceSetPaths
+[2026-12-02T14:51:07.856Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:generateDebugResources
+[2026-12-02T14:51:07.955Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:mergeDebugResources
+[2026-12-02T14:51:07.956Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:packageDebugResources
+[2026-12-02T14:51:08.457Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:createDebugCompatibleScreenManifests
+[2026-12-02T14:51:08.459Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:extractDeepLinksDebug
+[2026-12-02T14:51:08.555Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:parseDebugLocalResources
+[2026-12-02T14:51:08.655Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:processDebugMainManifest
+[2026-12-02T14:51:09.056Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:processDebugManifest
+[2026-12-02T14:51:09.057Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:mergeDebugShaders
+[2026-12-02T14:51:09.057Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:compileDebugShaders NO-SOURCE
+[2026-12-02T14:51:09.058Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:generateDebugAssets UP-TO-DATE
+[2026-12-02T14:51:09.058Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:mergeDebugAssets
+[2026-12-02T14:51:09.059Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:compressDebugAssets
+[2026-12-02T14:51:09.060Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:desugarDebugFileDependencies
+[2026-12-02T14:51:09.060Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:processDebugJavaRes NO-SOURCE
+[2026-12-02T14:51:09.155Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:processDebugManifestForPackage
+[2026-12-02T14:51:09.256Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:mergeDebugJavaResource
+[2026-12-02T14:51:09.455Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:checkDebugDuplicateClasses
+[2026-12-02T14:51:09.557Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:mergeExtDexDebug
+[2026-12-02T14:51:09.562Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:mergeLibDexDebug
+[2026-12-02T14:51:09.565Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:mergeDebugJniLibFolders
+[2026-12-02T14:51:09.567Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:mergeDebugNativeLibs NO-SOURCE
+[2026-12-02T14:51:09.567Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:stripDebugDebugSymbols NO-SOURCE
+[2026-12-02T14:51:09.655Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:processDebugResources
+[2026-12-02T14:51:10.256Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:validateSigningDebug
+[2026-12-02T14:51:12.255Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:compileDebugJavaWithJavac
+[2026-12-02T14:51:16.257Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:dexBuilderDebug
+[2026-12-02T14:51:16.258Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:mergeDebugGlobalSynthetics
+[2026-12-02T14:51:16.259Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:writeDebugAppMetadata
+[2026-12-02T14:51:16.259Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:writeDebugSigningConfigVersions
+[2026-12-02T14:51:16.357Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:mergeProjectDexDebug
+[2026-12-02T14:51:16.518Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:packageDebug
+[2026-12-02T14:51:16.519Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:createDebugApkListingFileRedirect
+[2026-12-02T14:51:16.519Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] > Task :app:assembleDebug
+[2026-12-02T14:51:16.522Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] BUILD SUCCESSFUL in 41s
+[2026-12-02T14:51:17.093Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] BUILD SUCCESSFUL (42.2s, runtime=docker)
+[2026-12-02T14:51:17.097Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] Running stage: OUTPUTTING
+[2026-12-02T14:51:17.101Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] ─── Stage 6/6: OUTPUT ──────────────────────────────
+[2026-12-02T14:51:17.120Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] Found 1 debug APK(s):
+[2026-12-02T14:51:17.124Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c]   ★ app/build/outputs/apk/debug/app-debug.apk — variant debug, universal, 0.01 MB, sha256 541668aebff9602bf635632e11fe2afe695fca94fab91d534d908298b5372ce5
+[2026-12-02T14:51:17.135Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] ✓ 1 artifact(s) uploaded
+[2026-12-02T14:51:17.137Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] Cleaning up workspace...
+[2026-12-02T14:51:17.141Z] [33mwarn[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] Workspace cleanup failed: EACCES: permission denied, rmdir '/workspace/.gradle/vcs-1'
+[2026-12-02T14:51:17.150Z] [32minfo[39m: [b71b0998-a8f4-40c5-ac9e-1c431d18b93c] Pipeline complete. APK: http://localhost:4000/api/v1/projects/fc6a5c63-f7ec-4edc-a44e-5218be70f895/builds/b71b0998-a8f4-40c5-ac9e-1c431d18b93c/artifacts/076fa949-3b7d-4178-b90a-fe61206d30a5/download
+[2026-12-02T14:51:17.157Z] [32minfo[39m: Job 2 completed successfully
+[2026-12-02T14:51:22.509Z] [32minfo[39m: Processing build job 3 {"buildId":"5e790fe0-ed73-497c-bda4-e94a3313ae33"}
+[2026-12-02T14:51:22.509Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] BuildExecutor.run — type=DEBUG autoFix=false
+[2026-12-02T14:51:22.515Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] Running stage: EXTRACTING
+[2026-12-02T14:51:22.519Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] ─── Stage 1/6: EXTRACT ─────────────────────────────
+[2026-12-02T14:51:22.533Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] Prepared isolated workspace: /workspace
+[2026-12-02T14:51:22.535Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] Running stage: DETECTING
+[2026-12-02T14:51:22.538Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] ─── Stage 2/6: DETECT ──────────────────────────────
+[2026-12-02T14:51:22.545Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] Framework        : ANDROID_NATIVE (confidence 100%)
+[2026-12-02T14:51:22.547Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] Package manager  : n/a
+[2026-12-02T14:51:22.549Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] Gradle version   : 8.2.1
+[2026-12-02T14:51:22.551Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] AGP version      : 8.2.2
+[2026-12-02T14:51:22.553Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] compileSdkVersion: 34
+[2026-12-02T14:51:22.555Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] minSdkVersion    : 24
+[2026-12-02T14:51:22.557Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] targetSdkVersion : 34
+[2026-12-02T14:51:22.559Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] Java             : 17 (AGP 8.2.2 needs JDK 17+)
+[2026-12-02T14:51:22.561Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] Native language  : JAVA
+[2026-12-02T14:51:22.566Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] Detected ANDROID_NATIVE (confidence 100%) from: app/build.gradle declares an Android plugin; gradlew wrapper present.
+[2026-12-02T14:51:22.569Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] Running stage: VALIDATING
+[2026-12-02T14:51:22.572Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] ─── Stage 3/6: VALIDATE ────────────────────────────
+[2026-12-02T14:51:22.574Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] ✓ gradlew found and made executable
+[2026-12-02T14:51:22.576Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] ✓ gradle-wrapper.properties found
+[2026-12-02T14:51:22.578Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] ✓ build.gradle found at project root
+[2026-12-02T14:51:22.580Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] ✓ app/build.gradle found
+[2026-12-02T14:51:22.586Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] ✓ AndroidManifest.xml found
+[2026-12-02T14:51:22.598Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] ✓ settings.gradle found
+[2026-12-02T14:51:22.601Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] Gradle command: ./gradlew assembleDebug
+[2026-12-02T14:51:22.603Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] Validation passed (0 warning(s))
+[2026-12-02T14:51:22.605Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] Running stage: SCANNING
+[2026-12-02T14:51:22.608Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] ─── Stage 4/6: SCAN ────────────────────────────────
+[2026-12-02T14:51:22.610Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] Scanning: /workspace
+[2026-12-02T14:51:22.616Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] Scanned 10 file(s) (76 KB)
+[2026-12-02T14:51:22.618Z] [33mwarn[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] ℹ️ [MEDIUM] EXECUTABLE_SCRIPT_OR_LIBRARY in gradlew.bat: Bundled .bat file (executed only inside the sandbox)
+[2026-12-02T14:51:22.619Z] [33mwarn[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] 1 low/medium warning(s) — build continues
+[2026-12-02T14:51:22.621Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] Running stage: BUILDING
+[2026-12-02T14:51:22.624Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] ─── Stage 5/6: BUILD ───────────────────────────────
+[2026-12-02T14:51:22.626Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] Runtime: docker (isolation=process)
+[2026-12-02T14:51:22.628Z] [33mwarn[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] Maven offline cache: not found — builds require network access (disable --network=none)
+[2026-12-02T14:51:22.630Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] Engine: ANDROID_NATIVE
+[2026-12-02T14:51:54.060Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] > Task :app:preBuild UP-TO-DATE
+[2026-12-02T14:51:54.061Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] > Task :app:preDebugBuild UP-TO-DATE
+[2026-12-02T14:51:54.158Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+[2026-12-02T14:51:54.258Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] > Task :app:javaPreCompileDebug
+[2026-12-02T14:51:54.259Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] > Task :app:checkDebugAarMetadata
+[2026-12-02T14:51:54.260Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] > Task :app:generateDebugResValues
+[2026-12-02T14:51:54.261Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] > Task :app:mapDebugSourceSetPaths
+[2026-12-02T14:51:54.262Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] > Task :app:generateDebugResources
+[2026-12-02T14:51:54.357Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] > Task :app:mergeDebugResources
+[2026-12-02T14:51:54.358Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] > Task :app:packageDebugResources
+[2026-12-02T14:51:54.857Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] > Task :app:createDebugCompatibleScreenManifests
+[2026-12-02T14:51:54.858Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] > Task :app:extractDeepLinksDebug
+[2026-12-02T14:51:54.862Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] > Task :app:parseDebugLocalResources
+[2026-12-02T14:51:54.957Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] > Task :app:processDebugMainManifest
+[2026-12-02T14:51:55.257Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] > Task :app:processDebugManifest
+[2026-12-02T14:51:55.358Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] > Task :app:mergeDebugShaders
+[2026-12-02T14:51:55.359Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] > Task :app:compileDebugShaders NO-SOURCE
+[2026-12-02T14:51:55.359Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] > Task :app:generateDebugAssets UP-TO-DATE
+[2026-12-02T14:51:55.366Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] > Task :app:mergeDebugAssets
+[2026-12-02T14:51:55.367Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] > Task :app:compressDebugAssets
+[2026-12-02T14:51:55.367Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] > Task :app:desugarDebugFileDependencies
+[2026-12-02T14:51:55.368Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] > Task :app:processDebugJavaRes NO-SOURCE
+[2026-12-02T14:51:55.372Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] > Task :app:processDebugManifestForPackage
+[2026-12-02T14:51:55.457Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] > Task :app:mergeDebugJavaResource
+[2026-12-02T14:51:55.858Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] > Task :app:checkDebugDuplicateClasses
+[2026-12-02T14:51:55.860Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] > Task :app:mergeExtDexDebug
+[2026-12-02T14:51:55.957Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] > Task :app:mergeLibDexDebug
+[2026-12-02T14:51:55.958Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] > Task :app:mergeDebugJniLibFolders
+[2026-12-02T14:51:55.959Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] > Task :app:mergeDebugNativeLibs NO-SOURCE
+[2026-12-02T14:51:55.959Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] > Task :app:stripDebugDebugSymbols NO-SOURCE
+[2026-12-02T14:51:56.057Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] > Task :app:processDebugResources
+[2026-12-02T14:51:56.658Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] > Task :app:validateSigningDebug
+[2026-12-02T14:51:58.657Z] [32minfo[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] > Task :app:compileDebugJavaWithJavac
+[2026-12-02T14:51:59.859Z] [31merror[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] /workspace/app/src/main/java/com/apkfactory/reference/MainActivity.java:16: error: incompatible types: String cannot be converted to int
+[2026-12-02T14:51:59.863Z] [31merror[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] > Task :app:compileDebugJavaWithJavac FAILED
+[2026-12-02T14:51:59.957Z] [31merror[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] FAILURE: Build failed with an exception.
+[2026-12-02T14:51:59.959Z] [31merror[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] Execution failed for task ':app:compileDebugJavaWithJavac'.
+[2026-12-02T14:51:59.962Z] [31merror[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] > Compilation failed; see the compiler error output for details.
+[2026-12-02T14:51:59.967Z] [31merror[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] * Exception is:
+[2026-12-02T14:51:59.967Z] [31merror[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:compileDebugJavaWithJavac'.
+[2026-12-02T14:51:59.978Z] [31merror[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+[2026-12-02T14:51:59.995Z] [31merror[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler error output for details.
+[2026-12-02T14:52:00.078Z] [31merror[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+[2026-12-02T14:52:00.089Z] [31merror[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] BUILD FAILED in 36s
+[2026-12-02T14:52:00.568Z] [31merror[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] BUILD FAILED (exit=1)
+[2026-12-02T14:52:00.572Z] [31merror[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] Stage BUILDING failed: [COMPILATION_ERROR] Compilation failed: /workspace/app/src/main/java/com/apkfactory/reference/MainActivity.java:16: error: incompatible types: String cannot be converted to int
+Hint: Fix the reported source errors and re-import the project.
+  /workspace/app/src/main/java/com/apkfactory/reference/MainActivity.java:16: error: incompatible types: String cannot be converted to int
+[2026-12-02T14:52:00.572Z] [31merror[39m: [5e790fe0-ed73-497c-bda4-e94a3313ae33] Stage BUILDING failed: [COMPILATION_ERROR] Compilation failed: /workspace/app/src/main/java/com/apkfactory/reference/MainActivity.java:16: error: incompatible types: String cannot be converted to int
+Hint: Fix the reported source errors and re-import the project.
+  /workspace/app/src/main/java/com/apkfactory/reference/MainActivity.java:16: error: incompatible types: String cannot be converted to int
+[2026-12-02T14:52:00.579Z] [32minfo[39m: Job 3 completed successfully
+[2026-12-02T14:52:02.665Z] [32minfo[39m: Processing build job 4 {"buildId":"a84f3b84-cdb5-458d-85af-3067b95949aa"}
+[2026-12-02T14:52:02.665Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] BuildExecutor.run — type=RELEASE autoFix=true
+[2026-12-02T14:52:02.670Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] Running stage: EXTRACTING
+[2026-12-02T14:52:02.674Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] ─── Stage 1/6: EXTRACT ─────────────────────────────
+[2026-12-02T14:52:02.676Z] [32minfo[39m: Processing build job 5 {"buildId":"dc1d4419-5597-4d4f-bfb6-c2be9effdb03"}
+[2026-12-02T14:52:02.676Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] BuildExecutor.run — type=AAB autoFix=true
+[2026-12-02T14:52:02.680Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] Running stage: EXTRACTING
+[2026-12-02T14:52:02.683Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] ─── Stage 1/6: EXTRACT ─────────────────────────────
+[2026-12-02T14:52:02.699Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] Prepared isolated workspace: /workspace
+[2026-12-02T14:52:02.701Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] Running stage: DETECTING
+[2026-12-02T14:52:02.705Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] ─── Stage 2/6: DETECT ──────────────────────────────
+[2026-12-02T14:52:02.706Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] Prepared isolated workspace: /workspace
+[2026-12-02T14:52:02.709Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] Running stage: DETECTING
+[2026-12-02T14:52:02.712Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] ─── Stage 2/6: DETECT ──────────────────────────────
+[2026-12-02T14:52:02.721Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] Framework        : ANDROID_NATIVE (confidence 100%)
+[2026-12-02T14:52:02.723Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] Package manager  : n/a
+[2026-12-02T14:52:02.725Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] Framework        : ANDROID_NATIVE (confidence 100%)
+[2026-12-02T14:52:02.726Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] Gradle version   : 8.2.1
+[2026-12-02T14:52:02.728Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] Package manager  : n/a
+[2026-12-02T14:52:02.728Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] AGP version      : 8.2.2
+[2026-12-02T14:52:02.734Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] Gradle version   : 8.2.1
+[2026-12-02T14:52:02.735Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] compileSdkVersion: 34
+[2026-12-02T14:52:02.737Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] AGP version      : 8.2.2
+[2026-12-02T14:52:02.738Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] minSdkVersion    : 24
+[2026-12-02T14:52:02.739Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] compileSdkVersion: 34
+[2026-12-02T14:52:02.741Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] targetSdkVersion : 34
+[2026-12-02T14:52:02.743Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] minSdkVersion    : 24
+[2026-12-02T14:52:02.745Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] Java             : 17 (AGP 8.2.2 needs JDK 17+)
+[2026-12-02T14:52:02.746Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] targetSdkVersion : 34
+[2026-12-02T14:52:02.748Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] Native language  : JAVA
+[2026-12-02T14:52:02.749Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] Java             : 17 (AGP 8.2.2 needs JDK 17+)
+[2026-12-02T14:52:02.752Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] Native language  : JAVA
+[2026-12-02T14:52:02.757Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] Detected ANDROID_NATIVE (confidence 100%) from: app/build.gradle declares an Android plugin; gradlew wrapper present.
+[2026-12-02T14:52:02.759Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] Running stage: VALIDATING
+[2026-12-02T14:52:02.760Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] Detected ANDROID_NATIVE (confidence 100%) from: app/build.gradle declares an Android plugin; gradlew wrapper present.
+[2026-12-02T14:52:02.763Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] ─── Stage 3/6: VALIDATE ────────────────────────────
+[2026-12-02T14:52:02.764Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] Running stage: VALIDATING
+[2026-12-02T14:52:02.768Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] ✓ gradlew found and made executable
+[2026-12-02T14:52:02.773Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] ─── Stage 3/6: VALIDATE ────────────────────────────
+[2026-12-02T14:52:02.773Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] ✓ gradle-wrapper.properties found
+[2026-12-02T14:52:02.776Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] ✓ gradlew found and made executable
+[2026-12-02T14:52:02.776Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] ✓ build.gradle found at project root
+[2026-12-02T14:52:02.778Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] ✓ gradle-wrapper.properties found
+[2026-12-02T14:52:02.780Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] ✓ app/build.gradle found
+[2026-12-02T14:52:02.781Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] ✓ build.gradle found at project root
+[2026-12-02T14:52:02.783Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] ✓ AndroidManifest.xml found
+[2026-12-02T14:52:02.785Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] ✓ app/build.gradle found
+[2026-12-02T14:52:02.787Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] ✓ settings.gradle found
+[2026-12-02T14:52:02.789Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] ✓ AndroidManifest.xml found
+[2026-12-02T14:52:02.790Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] Gradle command: ./gradlew assembleRelease
+[2026-12-02T14:52:02.792Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] ✓ settings.gradle found
+[2026-12-02T14:52:02.793Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] Validation passed (0 warning(s))
+[2026-12-02T14:52:02.795Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] Gradle command: ./gradlew bundleRelease
+[2026-12-02T14:52:02.796Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] Running stage: SCANNING
+[2026-12-02T14:52:02.797Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] Validation passed (0 warning(s))
+[2026-12-02T14:52:02.801Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] Running stage: SCANNING
+[2026-12-02T14:52:02.802Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] ─── Stage 4/6: SCAN ────────────────────────────────
+[2026-12-02T14:52:02.804Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] Scanning: /workspace
+[2026-12-02T14:52:02.806Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] ─── Stage 4/6: SCAN ────────────────────────────────
+[2026-12-02T14:52:02.809Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] Scanning: /workspace
+[2026-12-02T14:52:02.816Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] Scanned 10 file(s) (76 KB)
+[2026-12-02T14:52:02.816Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] Scanned 10 file(s) (76 KB)
+[2026-12-02T14:52:02.818Z] [33mwarn[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] ℹ️ [MEDIUM] EXECUTABLE_SCRIPT_OR_LIBRARY in gradlew.bat: Bundled .bat file (executed only inside the sandbox)
+[2026-12-02T14:52:02.819Z] [33mwarn[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] ℹ️ [MEDIUM] EXECUTABLE_SCRIPT_OR_LIBRARY in gradlew.bat: Bundled .bat file (executed only inside the sandbox)
+[2026-12-02T14:52:02.821Z] [33mwarn[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] 1 low/medium warning(s) — build continues
+[2026-12-02T14:52:02.822Z] [33mwarn[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] 1 low/medium warning(s) — build continues
+[2026-12-02T14:52:02.825Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] Running stage: BUILDING
+[2026-12-02T14:52:02.826Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] Running stage: BUILDING
+[2026-12-02T14:52:02.830Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] ─── Stage 5/6: BUILD ───────────────────────────────
+[2026-12-02T14:52:02.831Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] ─── Stage 5/6: BUILD ───────────────────────────────
+[2026-12-02T14:52:02.833Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] Runtime: docker (isolation=process)
+[2026-12-02T14:52:02.834Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] Runtime: docker (isolation=process)
+[2026-12-02T14:52:02.836Z] [33mwarn[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] Maven offline cache: not found — builds require network access (disable --network=none)
+[2026-12-02T14:52:02.837Z] [33mwarn[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] Maven offline cache: not found — builds require network access (disable --network=none)
+[2026-12-02T14:52:02.839Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] Release signing runs after the sandbox exits. The upload key is not visible to project code.
+[2026-12-02T14:52:02.843Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] Release signing runs after the sandbox exits. The upload key is not visible to project code.
+[2026-12-02T14:52:02.844Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] Engine: ANDROID_NATIVE
+[2026-12-02T14:52:02.855Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] Engine: ANDROID_NATIVE
+[2026-12-02T14:52:54.073Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:preBuild UP-TO-DATE
+[2026-12-02T14:52:54.076Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:preReleaseBuild UP-TO-DATE
+[2026-12-02T14:52:54.258Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:generateReleaseResValues
+[2026-12-02T14:52:54.260Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:mapReleaseSourceSetPaths
+[2026-12-02T14:52:54.263Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:generateReleaseResources
+[2026-12-02T14:52:54.558Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:mergeReleaseResources
+[2026-12-02T14:52:54.657Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:createReleaseCompatibleScreenManifests
+[2026-12-02T14:52:54.758Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:extractDeepLinksRelease
+[2026-12-02T14:52:54.862Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:processReleaseMainManifest
+[2026-12-02T14:52:55.014Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:preBuild UP-TO-DATE
+[2026-12-02T14:52:55.014Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:preReleaseBuild UP-TO-DATE
+[2026-12-02T14:52:55.202Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:javaPreCompileRelease
+[2026-12-02T14:52:55.204Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:checkReleaseAarMetadata
+[2026-12-02T14:52:55.210Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:generateReleaseResValues
+[2026-12-02T14:52:55.301Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:mapReleaseSourceSetPaths
+[2026-12-02T14:52:55.306Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:generateReleaseResources
+[2026-12-02T14:52:55.501Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:mergeReleaseResources
+[2026-12-02T14:52:55.504Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:packageReleaseResources
+[2026-12-02T14:52:55.558Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:processReleaseManifest
+[2026-12-02T14:52:55.563Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:processApplicationManifestReleaseForBundle
+[2026-12-02T14:52:55.657Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:checkReleaseAarMetadata
+[2026-12-02T14:52:55.659Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:packageReleaseResources
+[2026-12-02T14:52:56.102Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:createReleaseCompatibleScreenManifests
+[2026-12-02T14:52:56.106Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:extractDeepLinksRelease
+[2026-12-02T14:52:56.207Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:parseReleaseLocalResources
+[2026-12-02T14:52:56.260Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:processReleaseManifestForPackage
+[2026-12-02T14:52:56.260Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:checkReleaseDuplicateClasses
+[2026-12-02T14:52:56.261Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:javaPreCompileRelease
+[2026-12-02T14:52:56.262Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:desugarReleaseFileDependencies
+[2026-12-02T14:52:56.358Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:mergeExtDexRelease
+[2026-12-02T14:52:56.403Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:processReleaseMainManifest
+[2026-12-02T14:52:56.457Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:parseReleaseLocalResources
+[2026-12-02T14:52:56.458Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:mergeReleaseShaders
+[2026-12-02T14:52:56.857Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:compileReleaseShaders NO-SOURCE
+[2026-12-02T14:52:56.858Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:generateReleaseAssets UP-TO-DATE
+[2026-12-02T14:52:56.859Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:mergeReleaseAssets
+[2026-12-02T14:52:56.859Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:processReleaseJavaRes
+[2026-12-02T14:52:56.966Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:mergeReleaseJavaResource
+[2026-12-02T14:52:57.005Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:processReleaseManifest
+[2026-12-02T14:52:57.006Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:extractProguardFiles
+[2026-12-02T14:52:57.058Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:mergeReleaseJniLibFolders
+[2026-12-02T14:52:57.060Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:mergeReleaseNativeLibs
+[2026-12-02T14:52:57.065Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:stripReleaseDebugSymbols NO-SOURCE
+[2026-12-02T14:52:57.071Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:writeReleaseAppMetadata
+[2026-12-02T14:52:57.072Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:mergeReleaseArtProfile
+[2026-12-02T14:52:57.101Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:mergeReleaseJniLibFolders
+[2026-12-02T14:52:57.103Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:mergeReleaseNativeLibs NO-SOURCE
+[2026-12-02T14:52:57.104Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:processReleaseManifestForPackage
+[2026-12-02T14:52:57.157Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:collectReleaseDependencies
+[2026-12-02T14:52:57.159Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:configureReleaseDependencies
+[2026-12-02T14:52:57.159Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:extractReleaseNativeSymbolTables NO-SOURCE
+[2026-12-02T14:52:57.160Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:parseReleaseIntegrityConfig
+[2026-12-02T14:52:57.260Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:processReleaseResources
+[2026-12-02T14:52:57.358Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:bundleReleaseResources
+[2026-12-02T14:52:57.603Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:stripReleaseDebugSymbols NO-SOURCE
+[2026-12-02T14:52:57.604Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:extractReleaseNativeSymbolTables
+[2026-12-02T14:52:57.611Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
+[2026-12-02T14:52:57.704Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:checkReleaseDuplicateClasses
+[2026-12-02T14:52:57.705Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:desugarReleaseFileDependencies
+[2026-12-02T14:52:57.801Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:mergeExtDexRelease
+[2026-12-02T14:52:57.804Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:mergeReleaseArtProfile
+[2026-12-02T14:52:57.807Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:mergeReleaseShaders
+[2026-12-02T14:52:57.808Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:compileReleaseShaders NO-SOURCE
+[2026-12-02T14:52:57.808Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:generateReleaseAssets UP-TO-DATE
+[2026-12-02T14:52:57.905Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:mergeReleaseAssets
+[2026-12-02T14:52:57.909Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:compressReleaseAssets
+[2026-12-02T14:52:57.909Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:processReleaseJavaRes NO-SOURCE
+[2026-12-02T14:52:58.102Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:mergeReleaseJavaResource
+[2026-12-02T14:52:58.103Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:processReleaseResources
+[2026-12-02T14:52:58.104Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:collectReleaseDependencies
+[2026-12-02T14:53:00.461Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:compileReleaseJavaWithJavac
+[2026-12-02T14:53:00.904Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:compileReleaseJavaWithJavac
+[2026-12-02T14:53:07.159Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:dexBuilderRelease
+[2026-12-02T14:53:07.459Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:mergeReleaseGlobalSynthetics
+[2026-12-02T14:53:07.461Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:mergeDexRelease
+[2026-12-02T14:53:07.566Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:buildReleasePreBundle
+[2026-12-02T14:53:07.570Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:compileReleaseArtProfile
+[2026-12-02T14:53:07.801Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:generateReleaseLintVitalReportModel
+[2026-12-02T14:53:07.859Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:packageReleaseBundle
+[2026-12-02T14:53:07.860Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:signReleaseBundle
+[2026-12-02T14:53:07.861Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:produceReleaseBundleIdeListingFile
+[2026-12-02T14:53:07.863Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:createReleaseBundleListingFileRedirect
+[2026-12-02T14:53:07.864Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] > Task :app:bundleRelease
+[2026-12-02T14:53:07.865Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] BUILD SUCCESSFUL in 1m 4s
+[2026-12-02T14:53:12.865Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] BUILD SUCCESSFUL (70.0s, runtime=docker)
+[2026-12-02T14:53:12.872Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] Running stage: OUTPUTTING
+[2026-12-02T14:53:12.886Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] ─── Stage 6/6: OUTPUT ──────────────────────────────
+[2026-12-02T14:53:12.960Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] APK found: app/build/outputs/bundle/release/app-release.aab
+[2026-12-02T14:53:14.107Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:dexBuilderRelease
+[2026-12-02T14:53:14.208Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:mergeDexRelease
+[2026-12-02T14:53:14.301Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:mergeReleaseGlobalSynthetics
+[2026-12-02T14:53:14.302Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:compileReleaseArtProfile
+[2026-12-02T14:53:14.303Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:optimizeReleaseResources
+[2026-12-02T14:53:14.501Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:sdkReleaseDependencyData
+[2026-12-02T14:53:14.503Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:writeReleaseAppMetadata
+[2026-12-02T14:53:14.504Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:writeReleaseSigningConfigVersions
+[2026-12-02T14:53:14.701Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:packageRelease
+[2026-12-02T14:53:14.702Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:createReleaseApkListingFileRedirect
+[2026-12-02T14:53:16.709Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] Signed AAB with the factory upload key (outside the sandbox)
+[2026-12-02T14:53:16.719Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] APK size: 0.01 MB
+[2026-12-02T14:53:16.724Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] Uploading AAB...
+[2026-12-02T14:53:16.742Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] ✓ APK uploaded successfully (0.01 MB)
+[2026-12-02T14:53:16.756Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] Cleaning up workspace...
+[2026-12-02T14:53:16.766Z] [33mwarn[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] Workspace cleanup failed: EACCES: permission denied, rmdir '/workspace/.gradle/8.2.1'
+[2026-12-02T14:53:16.795Z] [32minfo[39m: [dc1d4419-5597-4d4f-bfb6-c2be9effdb03] Pipeline complete. APK: http://localhost:4000/api/v1/projects/865e3a7c-5f2e-4cd9-a1b7-36915b3d2dd6/builds/dc1d4419-5597-4d4f-bfb6-c2be9effdb03/artifacts/50b9bc3c-9b55-4961-a2c1-97def37481d6/download
+[2026-12-02T14:53:16.803Z] [32minfo[39m: Job 5 completed successfully
+[2026-12-02T14:53:17.601Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:lintVitalAnalyzeRelease
+[2026-12-02T14:53:17.602Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:lintVitalReportRelease
+[2026-12-02T14:53:17.603Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:lintVitalRelease
+[2026-12-02T14:53:17.608Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] > Task :app:assembleRelease
+[2026-12-02T14:53:17.609Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] BUILD SUCCESSFUL in 1m 14s
+[2026-12-02T14:53:18.252Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] BUILD SUCCESSFUL (75.4s, runtime=docker)
+[2026-12-02T14:53:18.261Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] Running stage: OUTPUTTING
+[2026-12-02T14:53:18.265Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] ─── Stage 6/6: OUTPUT ──────────────────────────────
+[2026-12-02T14:53:18.287Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] APK found: app/build/outputs/apk/release/app-release-unsigned.apk
+[2026-12-02T14:53:18.938Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] Signed RELEASE with the factory upload key (outside the sandbox)
+[2026-12-02T14:53:18.941Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] APK size: 0.01 MB
+[2026-12-02T14:53:18.943Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] Uploading APK...
+[2026-12-02T14:53:18.951Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] ✓ APK uploaded successfully (0.01 MB)
+[2026-12-02T14:53:18.953Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] Cleaning up workspace...
+[2026-12-02T14:53:18.956Z] [33mwarn[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] Workspace cleanup failed: EACCES: permission denied, rmdir '/workspace/.gradle/8.2.1'
+[2026-12-02T14:53:18.962Z] [32minfo[39m: [a84f3b84-cdb5-458d-85af-3067b95949aa] Pipeline complete. APK: http://localhost:4000/api/v1/projects/865e3a7c-5f2e-4cd9-a1b7-36915b3d2dd6/builds/a84f3b84-cdb5-458d-85af-3067b95949aa/artifacts/05b36753-da2d-40f9-860d-861c8d6d918d/download
+[2026-12-02T14:53:18.965Z] [32minfo[39m: Job 4 completed successfully
