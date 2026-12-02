@@ -64,7 +64,8 @@ named), **implemented** (no automated test), or **residual** (accepted or open).
 | Gradle plugins/scripts run arbitrary code | they run only on the untrusted build VM (see 1) | implemented |
 | Dependency confusion / poisoned artifacts from public repositories | **residual**: Gradle and npm resolve from the repositories the project declares. Lockfiles are honoured (`npm ci`) when present. No dependency verification metadata is enforced (Gradle `verification-metadata.xml` is used only if the project ships one). |
 | Factory's own dependencies | actions pinned to commit SHAs; `npm ci` from committed lockfiles (worker, mcp) | implemented + tested (`actions pinned to SHAs`) |
-| Maven Central rate limiting (429) | transient; documented, re-run the job | residual (availability, not integrity) |
+| Maven Central throttling (429, and 404 for existing files) on shared runner IPs | serverless runtime: Gradle retry budget (8 tries, exponential backoff) and Maven Central resolved through Google's mirror `maven-central.storage-download.googleapis.com` via a Gradle init script; `APK_FACTORY_MAVEN_MIRROR=off` restores Central | implemented + tested (`local runtime resolves Maven Central through the mirror…`) |
+| Trust moved to the mirror | the mirror is a byte-identical copy of Central operated by Google; Gradle checks the checksums it serves (same trust level as Central without verification metadata). New releases can appear on the mirror with a short delay | residual (accepted) |
 
 ### 5. Quotas and abuse
 

@@ -91,6 +91,43 @@ export async function ensureGradleRetries(gradleUserHome: string): Promise<void>
   ].filter((l) => l !== null).join('\n'));
 }
 
+export const MAVEN_CENTRAL_MIRROR = 'https://maven-central.storage-download.googleapis.com/maven2/';
+
+/**
+ * Maven Central throttles shared CI addresses (HTTP 429, and 404 for existing files
+ * under load). Repositories pointing at Central are resolved through Google's
+ * byte-identical mirror of it instead; the plugin portal (which redirects to Central)
+ * comes after the mirror. APK_FACTORY_MAVEN_MIRROR=off disables it.
+ */
+export function mavenMirrorInitScript(mirror = MAVEN_CENTRAL_MIRROR): string {
+  return [
+    '// Written by APK Factory (worker/src/runtimes/local.runtime.ts).',
+    `def MIRROR = '${mirror}'`,
+    "def CENTRAL_HOSTS = ['repo.maven.apache.org', 'repo1.maven.org']",
+    'def redirect = { repo ->',
+    '    if (repo instanceof MavenArtifactRepository && repo.url != null && CENTRAL_HOSTS.contains(repo.url.host)) {',
+    '        repo.url = MIRROR',
+    '    }',
+    '}',
+    'beforeSettings { settings ->',
+    "    settings.pluginManagement.repositories.maven { name = 'ApkFactoryMavenCentralMirror'; url = MIRROR }",
+    '    settings.pluginManagement.repositories.all(redirect)',
+    '    settings.dependencyResolutionManagement.repositories.all(redirect)',
+    '}',
+    'settingsEvaluated { settings ->',
+    '    def repos = settings.pluginManagement.repositories',
+    "    if (repos.size() == 1 && repos.findByName('ApkFactoryMavenCentralMirror') != null) {",
+    '        repos.gradlePluginPortal()',
+    '    }',
+    '}',
+    'allprojects {',
+    '    buildscript.repositories.all(redirect)',
+    '    repositories.all(redirect)',
+    '}',
+    '',
+  ].join('\n');
+}
+
 export class LocalRuntime implements IRuntime {
   readonly name = 'local';
   readonly securityLevel: RuntimeInfo['securityLevel'] = 'process';
@@ -130,6 +167,15 @@ export class LocalRuntime implements IRuntime {
     onLog(`[local] JAVA_HOME: ${env.JAVA_HOME}`, 'stdout');
     await fsp.mkdir(env.GRADLE_USER_HOME!, { recursive: true });
     await ensureGradleRetries(env.GRADLE_USER_HOME!);
+    const initDir = path.join(env.GRADLE_USER_HOME!, 'init.d');
+    const mirrorScript = path.join(initDir, 'apk-factory-maven-mirror.gradle');
+    if (process.env.APK_FACTORY_MAVEN_MIRROR === 'off') {
+      await fsp.rm(mirrorScript, { force: true });
+    } else {
+      await fsp.mkdir(initDir, { recursive: true });
+      await fsp.writeFile(mirrorScript, mavenMirrorInitScript());
+      onLog(`[local] Maven Central resolved through ${MAVEN_CENTRAL_MIRROR} (APK_FACTORY_MAVEN_MIRROR=off to disable)`, 'stdout');
+    }
     await fsp.mkdir(env.HOME!, { recursive: true });
 
     // Build argv

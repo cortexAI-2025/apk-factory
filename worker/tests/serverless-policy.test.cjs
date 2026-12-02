@@ -178,3 +178,19 @@ test('local runtime gives Gradle the same 429 retry budget as the Docker sandbox
   assert.equal(props.match(/max\.tentatives=8/g).length, 1);
   assert.match(props, /^org\.gradle\.caching=true\nsystemProp\.org\.gradle\.internal\.repository\.max\.tentatives=8\nsystemProp\.org\.gradle\.internal\.repository\.initial\.backoff=1000\n$/);
 });
+
+// Regression (self-test on 0f7b9e0 and a local fresh-cache build): Maven Central answered
+// 429 and 404 for existing files under load, even with 8 retries.
+test('local runtime resolves Maven Central through the mirror, plugin portal kept, opt-out honoured', () => {
+  const { mavenMirrorInitScript, MAVEN_CENTRAL_MIRROR } = require('../dist/runtimes/local.runtime');
+  const s = mavenMirrorInitScript();
+  assert.equal(MAVEN_CENTRAL_MIRROR, 'https://maven-central.storage-download.googleapis.com/maven2/');
+  assert.match(s, /CENTRAL_HOSTS = \['repo\.maven\.apache\.org', 'repo1\.maven\.org'\]/);
+  for (const scope of ['settings.pluginManagement.repositories.all(redirect)', 'settings.dependencyResolutionManagement.repositories.all(redirect)', 'buildscript.repositories.all(redirect)', '    repositories.all(redirect)']) {
+    assert.ok(s.includes(scope), scope);
+  }
+  assert.ok(s.indexOf("name = 'ApkFactoryMavenCentralMirror'") < s.indexOf('settingsEvaluated'), 'mirror registered before the settings script runs');
+  assert.match(s, /repos\.gradlePluginPortal\(\)/, 'default plugin portal kept when the project declares none');
+  const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'runtimes', 'local.runtime.ts'), 'utf8');
+  assert.match(src, /APK_FACTORY_MAVEN_MIRROR === 'off'/);
+});
