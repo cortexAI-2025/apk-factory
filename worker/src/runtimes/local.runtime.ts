@@ -73,6 +73,24 @@ function buildEnv(javaMajor?: string): NodeJS.ProcessEnv {
   };
 }
 
+/**
+ * Maven Central answers 429 Too Many Requests to busy shared runner IPs. Gradle retries
+ * 3x with a 125 ms backoff by default; give it the same budget as the Docker sandbox
+ * (entrypoint.sh) before a build is failed. Appended once to the Gradle user home.
+ */
+export async function ensureGradleRetries(gradleUserHome: string): Promise<void> {
+  const file = path.join(gradleUserHome, 'gradle.properties');
+  let current = '';
+  try { current = await fsp.readFile(file, 'utf8'); } catch { /* new file */ }
+  if (current.includes('org.gradle.internal.repository.max.tentatives')) return;
+  await fsp.appendFile(file, [
+    current && !current.endsWith('\n') ? '' : null,
+    'systemProp.org.gradle.internal.repository.max.tentatives=8',
+    'systemProp.org.gradle.internal.repository.initial.backoff=1000',
+    '',
+  ].filter((l) => l !== null).join('\n'));
+}
+
 export class LocalRuntime implements IRuntime {
   readonly name = 'local';
   readonly securityLevel: RuntimeInfo['securityLevel'] = 'process';
@@ -111,6 +129,7 @@ export class LocalRuntime implements IRuntime {
     const env = buildEnv(javaMajor);
     onLog(`[local] JAVA_HOME: ${env.JAVA_HOME}`, 'stdout');
     await fsp.mkdir(env.GRADLE_USER_HOME!, { recursive: true });
+    await ensureGradleRetries(env.GRADLE_USER_HOME!);
     await fsp.mkdir(env.HOME!, { recursive: true });
 
     // Build argv

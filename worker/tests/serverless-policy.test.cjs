@@ -165,3 +165,16 @@ test('workflow: verify and sign jobs never check out or run the project; only si
   assert.ok(build.indexOf('wrapper-validation') < build.indexOf('factory-build.js'));
   assert.ok(build.indexOf('check-confidentiality.sh') < build.indexOf('Checkout source'), 'confidentiality before checkout');
 });
+
+// Regression (self-test on debb649): Maven Central 429 failed a release build on the
+// serverless path, which had none of the retry budget the Docker sandbox sets.
+test('local runtime gives Gradle the same 429 retry budget as the Docker sandbox, once', async (t) => {
+  const { ensureGradleRetries } = require('../dist/runtimes/local.runtime');
+  const home = tmp(t);
+  fs.writeFileSync(path.join(home, 'gradle.properties'), 'org.gradle.caching=true');
+  await ensureGradleRetries(home);
+  await ensureGradleRetries(home);
+  const props = fs.readFileSync(path.join(home, 'gradle.properties'), 'utf8');
+  assert.equal(props.match(/max\.tentatives=8/g).length, 1);
+  assert.match(props, /^org\.gradle\.caching=true\nsystemProp\.org\.gradle\.internal\.repository\.max\.tentatives=8\nsystemProp\.org\.gradle\.internal\.repository\.initial\.backoff=1000\n$/);
+});
