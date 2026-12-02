@@ -32,8 +32,11 @@ export async function stageOutput(ctx: PipelineContext): Promise<StageResult> {
   await ctx.log('info', `APK found: ${path.relative(ctx.projectRoot, apkPath)}`);
 
   let outputPath = apkPath;
-  // Serverless mode signs in a separate job that never runs project code (cli/factory-sign.ts).
-  if (process.env.APK_FACTORY_DEFER_SIGNING === '1') {
+  // A debug bundle carries the Gradle debug signature. Serverless release artifacts are
+  // signed in a separate job that never runs project code (cli/factory-finalize.ts).
+  if (ctx.buildType === 'AAB_DEBUG') {
+    await ctx.log('info', 'Debug bundle: Gradle debug signature kept');
+  } else if (process.env.APK_FACTORY_DEFER_SIGNING === '1') {
     await ctx.log('info', 'Release signing deferred to the isolated signing job');
   } else {
     try {
@@ -63,12 +66,12 @@ export async function stageOutput(ctx: PipelineContext): Promise<StageResult> {
   await ctx.log('info', `APK size: ${(apkSize / 1024 / 1024).toFixed(2)} MB`);
 
   // ── 3. Upload artifact via API ───────────────────────────────────────────
-  await ctx.log('info', `Uploading ${ctx.buildType === 'AAB' ? 'AAB' : 'APK'}...`);
+  await ctx.log('info', `Uploading ${ctx.buildType === 'AAB' || ctx.buildType === 'AAB_DEBUG' ? 'AAB' : 'APK'}...`);
   try {
     const digest = await sha256(outputPath);
     const uploadResult = await ctx.uploadApk(outputPath, {
       fileName: path.basename(apkPath),
-      variant: 'release',
+      variant: ctx.buildType === 'AAB_DEBUG' ? 'debug' : 'release',
       abi: 'universal',
       module: '',
       recommended: true,

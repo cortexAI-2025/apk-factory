@@ -19,7 +19,8 @@ export interface PipelineContext {
   // Input
   sourceZipPath?: string;     // if ZIP upload
   sourceRepoPath?: string;    // if already cloned
-  buildType: 'DEBUG' | 'RELEASE' | 'AAB';
+  /** AAB_DEBUG (bundleDebug) is offered by the serverless engine only. */
+  buildType: 'DEBUG' | 'RELEASE' | 'AAB' | 'AAB_DEBUG';
   autoFix: boolean;
 
   // Computed during pipeline

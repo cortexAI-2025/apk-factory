@@ -3,11 +3,12 @@
 # Inputs come from the environment (never interpolated into shell code):
 #   REQ_REPOSITORY REQ_REF REQ_COMMIT REQ_FRAMEWORK REQ_SOURCE_DIR REQ_ARTIFACT
 #   REQ_MODE REQ_JAVA REQ_ANDROID_SDK REQ_BACKEND_URL REQ_EXPECT_PACKAGE REQ_REQUEST_ID
+#   REQ_REQUIRE_PERMISSIONS REQ_EXPECT_SIGNER_SHA256
 # Usage: validate-request.sh <allowlist file> [github output file]
 set -euo pipefail
 
 allowlist="${1:?allowlist file}"
-out="${2:-/dev/stdout}"
+out="${2:-}"
 fail() { echo "::error title=Request refused::$*" >&2; echo "REFUSED: $*" >&2; exit 1; }
 
 repo="${REQ_REPOSITORY:-}"
@@ -47,7 +48,6 @@ esac
 artifact="${REQ_ARTIFACT:-apk}"; mode="${REQ_MODE:-debug}"
 case "$artifact" in apk|aab) ;; *) fail "artifact must be apk or aab" ;; esac
 case "$mode" in debug|release) ;; *) fail "mode must be debug or release" ;; esac
-[ "$artifact" = aab ] && [ "$mode" = debug ] && fail "AAB is built in release mode only"
 
 java="${REQ_JAVA:-auto}"
 case "$java" in auto|17|21) ;; *) fail "java must be auto, 17 or 21" ;; esac
@@ -65,11 +65,23 @@ if [ -n "$pkg" ]; then
   [[ "$pkg" =~ ^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$ ]] || fail "expect_package is not an Android package name"
 fi
 
+perms="${REQ_REQUIRE_PERMISSIONS:-}"
+if [ -n "$perms" ]; then
+  [[ "$perms" =~ ^[A-Za-z0-9_.]+(,[A-Za-z0-9_.]+)*$ ]] || fail "require_permissions must be a comma list of permission names"
+fi
+
+signer="${REQ_EXPECT_SIGNER_SHA256:-}"
+if [ -n "$signer" ]; then
+  signer="$(echo "$signer" | tr -d ': ' | tr 'A-F' 'a-f')"
+  [[ "$signer" =~ ^[0-9a-f]{64}$ ]] || fail "expect_signer_sha256 must be a SHA-256 certificate fingerprint"
+fi
+
 rid="${REQ_REQUEST_ID:-}"
 if [ -n "$rid" ]; then
   [[ "$rid" =~ ^[A-Za-z0-9._:-]{1,64}$ ]] || fail "request_id has unsupported characters"
 fi
 
+emit() { if [ -n "$out" ]; then cat >> "$out"; else cat; fi; }
 {
   echo "repository=${repo}"
   echo "checkout_ref=${commit:-$ref}"
@@ -82,7 +94,9 @@ fi
   echo "android_sdk=${sdk}"
   echo "backend_url=${backend}"
   echo "expect_package=${pkg}"
+  echo "require_permissions=${perms}"
+  echo "expect_signer_sha256=${signer}"
   echo "request_id=${rid}"
   echo "release=$([ "$mode" = release ] && echo true || echo false)"
-} >> "$out"
+} | emit
 echo "Request accepted: ${repo}@${commit:-$ref} (${dir}) ${artifact}/${mode} java=${java} sdk=${sdk}"

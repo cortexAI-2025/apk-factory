@@ -22,6 +22,35 @@ function alignNdk(gradleRoot: string): string {
   ].join('');
 }
 
+/**
+ * APK_FACTORY_BACKEND_URL repoints the app after `cap sync`, in the generated copy only
+ * (android/app/src/main/assets), never in capacitor.config.*. A project that ships
+ * scripts/set-server-url.mjs (CAP_SERVER_URL contract) does it itself, fallback pages
+ * included; otherwise server.url and allowNavigation are rewritten here.
+ */
+export function backendRepoint(): string {
+  const generic = [
+    'const fs=require("fs");const u=new URL(process.env.APK_FACTORY_BACKEND_URL);',
+    'if(u.protocol!=="https:"){console.error("[engine:capacitor] backend URL must be https");process.exit(1);}',
+    'const f="android/app/src/main/assets/capacitor.config.json";',
+    'const c=JSON.parse(fs.readFileSync(f,"utf8"));',
+    'c.server=Object.assign({},c.server,{url:u.origin,allowNavigation:[u.host]});',
+    'if(c.server.cleartext)delete c.server.cleartext;',
+    'fs.writeFileSync(f,JSON.stringify(c,null,"\\t")+"\\n");',
+    'console.log("[engine:capacitor] server.url -> "+u.origin);',
+  ].join('');
+  return [
+    'if [ -n "${APK_FACTORY_BACKEND_URL:-}" ]; then',
+    '  if [ -f scripts/set-server-url.mjs ]; then',
+    '    echo "[engine:capacitor] backend via project hook scripts/set-server-url.mjs"',
+    '    CAP_SERVER_URL="$APK_FACTORY_BACKEND_URL" node scripts/set-server-url.mjs',
+    '  else',
+    `    node -e ${JSON.stringify(generic)}`,
+    '  fi',
+    'fi',
+  ].join('\n');
+}
+
 export const capacitorEngine: BuildEngine = {
   id: 'CAPACITOR',
 
@@ -42,6 +71,7 @@ export const capacitorEngine: BuildEngine = {
       '  npx cap add android',
       'fi',
       'npx cap sync android',
+      backendRepoint(),
       `node -e ${JSON.stringify(alignNdk(gradleRoot))}`,
       `cd ${gradleRoot}`,
       'chmod +x ./gradlew 2>/dev/null || true',

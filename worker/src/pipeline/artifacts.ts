@@ -76,13 +76,13 @@ function matchesRequestedOutput(
   fileName: string,
   buildType: PipelineContext['buildType'],
 ): boolean {
-  const wantAab = buildType === 'AAB';
-  const variant = buildType === 'DEBUG' ? 'debug' : 'release';
+  const wantAab = buildType === 'AAB' || buildType === 'AAB_DEBUG';
+  const variant = buildType === 'DEBUG' || buildType === 'AAB_DEBUG' ? 'debug' : 'release';
   if (wantAab ? !fileName.endsWith('.aab') : !fileName.endsWith('.apk')) return false;
   const located = locateOutput(relative);
   if (!located) return false;
   if (wantAab) {
-    return located.kind === 'bundle' && located.variants.some((part) => part.toLowerCase().endsWith('release'));
+    return located.kind === 'bundle' && located.variants.some((part) => part.toLowerCase().endsWith(variant));
   }
   if (located.kind === 'apk') {
     return located.variants.some((part) => part.toLowerCase().endsWith(variant));

@@ -1,25 +1,50 @@
-/** Shared by factory-build and factory-sign: inspect artifacts, run checks, write manifest files. */
+/** Shared by the serverless CLIs: request mapping, artifact checks, manifest helpers. */
 import * as fs from 'fs/promises';
 import * as path from 'path';
 import { inspectArtifact, ArtifactInfo } from '../inspect/artifact-inspector';
 
-export type BuildType = 'DEBUG' | 'RELEASE' | 'AAB';
+export type BuildType = 'DEBUG' | 'RELEASE' | 'AAB' | 'AAB_DEBUG';
 export interface Check { name: string; ok: boolean; detail: string }
-export interface Expectations { packageName?: string; targetSdk?: number }
+export interface Expectations {
+  packageName?: string;
+  targetSdk?: number;
+  /** SHA-256 of the signing certificate the artifact must carry (lowercase hex, no colons). */
+  signerSha256?: string;
+  /** Permissions that must be declared (android.permission.X or a full custom name). */
+  permissions?: string[];
+  /** Origin the packaged Capacitor config must point to (https://host[:port]). */
+  backendOrigin?: string;
+}
 export type InspectedArtifact = ArtifactInfo & { checks: Check[] };
 
 export const MANIFEST = 'build-manifest.json';
+export const BUILD_REPORT = 'build-report.json';
 
 export function toBuildType(artifact: string, mode: string): BuildType {
   const a = artifact.toLowerCase(), m = mode.toLowerCase();
   if (!['apk', 'aab'].includes(a)) throw new Error(`--artifact must be apk or aab (got "${artifact}")`);
   if (!['debug', 'release'].includes(m)) throw new Error(`--mode must be debug or release (got "${mode}")`);
-  if (a === 'aab' && m === 'debug') throw new Error('AAB is produced in release mode only (Play upload format)');
-  if (a === 'aab') return 'AAB';
+  if (a === 'aab') return m === 'release' ? 'AAB' : 'AAB_DEBUG';
   return m === 'release' ? 'RELEASE' : 'DEBUG';
 }
 
-/** Post-build checks. A failed check fails the build; nothing is downgraded to a warning. */
+export const isRelease = (t: BuildType) => t === 'RELEASE' || t === 'AAB';
+
+export function normalizeSha256(v: string | undefined): string | undefined {
+  if (!v) return undefined;
+  const hex = v.replace(/[:\s]/g, '').toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(hex)) throw new Error(`not a SHA-256 certificate fingerprint: ${v}`);
+  return hex;
+}
+
+export function normalizePermissions(list: string | undefined): string[] {
+  return (list || '').split(',').map((p) => p.trim()).filter(Boolean)
+    .map((p) => (p.includes('.') ? p : `android.permission.${p}`));
+}
+
+const ANDROID_DEBUG_SUBJECT = /CN=Android Debug\b/;
+
+/** Post-build checks. Any failed check fails the build; nothing is downgraded to a warning. */
 export function artifactChecks(info: ArtifactInfo, buildType: BuildType, expect: Expectations, signed = true): Check[] {
   const checks: Check[] = [
     { name: 'non-empty', ok: info.sizeBytes > 0, detail: `${info.sizeBytes} bytes` },
@@ -34,8 +59,16 @@ export function artifactChecks(info: ArtifactInfo, buildType: BuildType, expect:
         ? `${info.signature.schemes.join(',')} ${info.signature.signerSha256[0] || ''}`.trim()
         : (info.signature.detail || 'not verified'),
     });
+    if (isRelease(buildType)) {
+      const debugKey = info.signature.signerSubject.some((s) => ANDROID_DEBUG_SUBJECT.test(s));
+      checks.push({ name: 'not-debug-key', ok: !debugKey, detail: debugKey ? 'release signed with the Android debug key' : (info.signature.signerSubject[0] || 'no subject') });
+    }
+    if (expect.signerSha256) {
+      const got = info.signature.signerSha256;
+      checks.push({ name: 'expected-signer', ok: got.length === 1 && got[0] === expect.signerSha256, detail: `${got.join(',') || 'none'} vs ${expect.signerSha256}` });
+    }
   }
-  if (buildType !== 'DEBUG') {
+  if (isRelease(buildType)) {
     checks.push({ name: 'not-debuggable', ok: info.debuggable === false, detail: info.debuggable ? 'release artifact is debuggable' : 'android:debuggable absent' });
   }
   if (expect.packageName) {
@@ -43,6 +76,15 @@ export function artifactChecks(info: ArtifactInfo, buildType: BuildType, expect:
   }
   if (expect.targetSdk) {
     checks.push({ name: 'expected-target-sdk', ok: info.targetSdk === String(expect.targetSdk), detail: `${info.targetSdk} vs ${expect.targetSdk}` });
+  }
+  if (expect.permissions && expect.permissions.length) {
+    const missing = expect.permissions.filter((p) => !info.permissions.includes(p));
+    checks.push({ name: 'required-permissions', ok: missing.length === 0, detail: missing.length ? `missing ${missing.join(', ')}` : expect.permissions.join(', ') });
+  }
+  if (expect.backendOrigin) {
+    let origin = '';
+    try { origin = info.capacitorServerUrl ? new URL(info.capacitorServerUrl).origin : ''; } catch { origin = ''; }
+    checks.push({ name: 'backend-origin', ok: origin === expect.backendOrigin, detail: `${info.capacitorServerUrl || 'no packaged Capacitor server.url'} vs ${expect.backendOrigin}` });
   }
   return checks;
 }
@@ -68,13 +110,4 @@ export function parseArgs(argv: string[]): Record<string, string> {
     i++;
   }
   return out;
-}
-
-export function signingSummary(buildType: BuildType, keystoreProvided: boolean) {
-  if (buildType === 'DEBUG') {
-    return { kind: 'debug-key', note: 'Android debug key: installable for testing, never accepted by Google Play' };
-  }
-  return keystoreProvided
-    ? { kind: 'provided-keystore', note: 'signed in the isolated signing job with the keystore supplied as a secret' }
-    : { kind: 'ephemeral-generated-key', note: 'no keystore secret: signed with a throw-away key generated for this run; do not upload to Google Play' };
 }

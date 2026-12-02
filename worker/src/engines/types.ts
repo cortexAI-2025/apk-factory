@@ -23,6 +23,7 @@ export function resolveGradleTask(buildType: PipelineContext['buildType']): stri
   switch (buildType) {
     case 'RELEASE': return 'assembleRelease';
     case 'AAB':     return 'bundleRelease';
+    case 'AAB_DEBUG': return 'bundleDebug';
     default:        return 'assembleDebug';
   }
 }

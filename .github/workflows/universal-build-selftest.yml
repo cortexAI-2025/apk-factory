@@ -1,7 +1,8 @@
 # Regression test of the serverless build engine on GitHub-hosted runners:
 # calls universal-build.yml (workflow_call) on this repository's own public
-# reference project. No secret is needed: the source is public and release
-# signing falls back to a throw-away key. Runs only when the engine changes.
+# reference project. No secret is needed: the source is public, and the release
+# job explicitly allows a throw-away key (allow_ephemeral_key) because this sample
+# has no official keystore. Runs only when the engine changes.
 name: Universal build self-test
 
 on:
@@ -13,6 +14,9 @@ on:
       - 'worker/src/cli/**'
       - 'worker/src/inspect/**'
       - 'worker/src/detection/**'
+      - 'worker/src/engines/**'
+      - 'worker/src/pipeline/**'
+      - 'worker/src/signing/**'
   pull_request:
     paths:
       - '.github/workflows/universal-build*.yml'
@@ -21,6 +25,9 @@ on:
       - 'worker/src/cli/**'
       - 'worker/src/inspect/**'
       - 'worker/src/detection/**'
+      - 'worker/src/engines/**'
+      - 'worker/src/pipeline/**'
+      - 'worker/src/signing/**'
 
 permissions:
   contents: read
@@ -38,6 +45,7 @@ jobs:
       artifact: apk
       mode: debug
       java: auto
+      expect_package: com.apkfactory.reference
       request_id: selftest-debug
 
   native-release-aab:
@@ -52,4 +60,21 @@ jobs:
       artifact: aab
       mode: release
       java: auto
+      allow_ephemeral_key: true
+      expect_package: com.apkfactory.reference
       request_id: selftest-release
+
+  native-debug-aab:
+    name: native · debug AAB · JDK auto
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    uses: ./.github/workflows/universal-build.yml
+    with:
+      source_repository: ${{ github.repository }}
+      commit: ${{ github.sha }}
+      source_dir: examples/reference-android
+      framework: ANDROID_NATIVE
+      artifact: aab
+      mode: debug
+      java: auto
+      expect_package: com.apkfactory.reference
+      request_id: selftest-debug-aab

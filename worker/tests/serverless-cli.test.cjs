@@ -72,11 +72,11 @@ test('AAB protobuf manifest: package, SDKs, permissions and debuggable', () => {
 
 // ── Request mapping and checks ───────────────────────────────────────────────
 
-test('artifact/mode map to pipeline build types; AAB debug is refused', () => {
+test('artifact/mode map to pipeline build types, debug AAB included', () => {
   assert.equal(toBuildType('apk', 'debug'), 'DEBUG');
   assert.equal(toBuildType('APK', 'release'), 'RELEASE');
   assert.equal(toBuildType('aab', 'release'), 'AAB');
-  assert.throws(() => toBuildType('aab', 'debug'), /release mode only/);
+  assert.equal(toBuildType('aab', 'debug'), 'AAB_DEBUG');
   assert.throws(() => toBuildType('ipa', 'debug'), /apk or aab/);
 });
 
@@ -131,7 +131,8 @@ test('validate-request: injection and traversal attempts are refused', () => {
     { REQ_SOURCE_DIR: 'a b' },
     { REQ_BACKEND_URL: 'http://plain.example' },
     { REQ_BACKEND_URL: 'https://x.example/$(id)' },
-    { REQ_ARTIFACT: 'aab', REQ_MODE: 'debug' },
+    { REQ_REQUIRE_PERMISSIONS: 'CAMERA;rm' },
+    { REQ_EXPECT_SIGNER_SHA256: 'abc' },
     { REQ_JAVA: '11' },
     { REQ_ANDROID_SDK: '36; rm -rf /' },
     { REQ_FRAMEWORK: 'IONIC' },

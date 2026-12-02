@@ -327,11 +327,12 @@ async function stageValidateAndroidNative(ctx: PipelineContext): Promise<StageRe
   return { ok: true };
 }
 
-function resolveGradleCommand(buildType: 'DEBUG' | 'RELEASE' | 'AAB', hasWrapper: boolean): string {
+function resolveGradleCommand(buildType: PipelineContext['buildType'], hasWrapper: boolean): string {
   const exe = hasWrapper ? './gradlew' : 'gradle';
   switch (buildType) {
     case 'RELEASE': return `${exe} assembleRelease`;
     case 'AAB':     return `${exe} bundleRelease`;
+    case 'AAB_DEBUG': return `${exe} bundleDebug`;
     default:        return `${exe} assembleDebug`;
   }
 }

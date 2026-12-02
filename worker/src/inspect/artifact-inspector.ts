@@ -35,6 +35,8 @@ export interface ArtifactInfo {
   permissions: string[];
   debuggable?: boolean;
   signature: SignatureInfo;
+  /** server.url of a packaged Capacitor config (assets/capacitor.config.json), when present. */
+  capacitorServerUrl?: string;
 }
 
 export async function sha256File(file: string): Promise<string> {
@@ -192,6 +194,24 @@ async function aabSignature(file: string): Promise<SignatureInfo> {
   };
 }
 
+function unzipEntry(file: string, entry: string): Promise<Buffer | undefined> {
+  return new Promise((resolve) => {
+    execFile('unzip', ['-p', file, entry], { encoding: 'buffer', maxBuffer: 16 * 1024 * 1024 },
+      (err, stdout) => resolve(err ? undefined : (stdout as Buffer)));
+  });
+}
+
+/** server.url from a packaged capacitor.config.json; undefined when absent or unreadable. Exported for tests. */
+export function capacitorServerUrl(raw: Buffer | undefined): string | undefined {
+  if (!raw || raw.length === 0) return undefined;
+  try {
+    const url = JSON.parse(raw.toString('utf8'))?.server?.url;
+    return typeof url === 'string' ? url : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export async function inspectArtifact(file: string): Promise<ArtifactInfo> {
   const kind = file.toLowerCase().endsWith('.aab') ? 'aab' : 'apk';
   const stat = await fsp.stat(file);
@@ -220,12 +240,10 @@ export async function inspectArtifact(file: string): Promise<ArtifactInfo> {
       base.signature.detail = 'apksigner not found';
     }
   } else {
-    const raw = await new Promise<Buffer | undefined>((resolve) => {
-      execFile('unzip', ['-p', file, 'base/manifest/AndroidManifest.xml'], { encoding: 'buffer', maxBuffer: 16 * 1024 * 1024 },
-        (err, stdout) => resolve(err ? undefined : (stdout as Buffer)));
-    });
+    const raw = await unzipEntry(file, 'base/manifest/AndroidManifest.xml');
     if (raw) Object.assign(base, parseAabManifest(raw));
     base.signature = await aabSignature(file);
   }
+  base.capacitorServerUrl = capacitorServerUrl(await unzipEntry(file, kind === 'aab' ? 'base/assets/capacitor.config.json' : 'assets/capacitor.config.json'));
   return base;
 }
