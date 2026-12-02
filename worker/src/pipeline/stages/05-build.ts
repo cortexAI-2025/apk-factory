@@ -21,6 +21,9 @@ import { AiFixer } from '../../ai-fixer';
 import { STAGE_TIMEOUTS } from '../../security/sandbox-config';
 import { diagnoseFailure, formatDiagnosis } from '../../diagnose';
 import { getEngine } from '../../engines/engine-factory';
+import * as fs from 'fs/promises';
+import * as path from 'path';
+import { versionInitScript, VERSION_INIT_SCRIPT } from '../../versioning';
 
 const parser  = new LogParser();
 const fixer   = new AiFixer();
@@ -57,9 +60,27 @@ export async function stageBuild(ctx: PipelineContext, job?: Job): Promise<Stage
   // The engine decides WHERE in the command this flag belongs (appended
   // directly for Android Native, or to the final gradlew line inside a
   // multi-step script for React Native CLI / Expo).
-  const extraGradleArgs = cacheAvailable
-    ? '--init-script /workspace/.gradle/init.d/apk-factory-offline.gradle'
-    : undefined;
+  // Requested versionCode / versionName: a factory-owned Gradle init script (see
+  // versioning.ts), written next to the project in the workspace, never into its
+  // sources. Flutter takes its own flags instead (see its engine).
+  const versionScript = ctx.framework === 'FLUTTER' ? undefined : versionInitScript(ctx.versionCode, ctx.versionName);
+  let versionInitArg = '';
+  if (ctx.versionCode !== undefined || ctx.versionName !== undefined) {
+    await ctx.log('info', `Requested version: versionCode=${ctx.versionCode ?? '(project)'} versionName=${ctx.versionName ?? '(project)'}`);
+  }
+  if (versionScript) {
+    const dir = path.join(ctx.projectRoot, '.apk-factory');
+    await fs.mkdir(dir, { recursive: true });
+    await fs.writeFile(path.join(dir, VERSION_INIT_SCRIPT), versionScript);
+    const scriptPath = runtime.name === 'local'
+      ? path.join(dir, VERSION_INIT_SCRIPT)
+      : `/workspace/.apk-factory/${VERSION_INIT_SCRIPT}`;
+    versionInitArg = ctx.framework === 'CORDOVA' ? `--gradleArg=--init-script=${scriptPath}` : `--init-script ${scriptPath}`;
+  }
+  const extraGradleArgs = [
+    cacheAvailable ? '--init-script /workspace/.gradle/init.d/apk-factory-offline.gradle' : '',
+    versionInitArg,
+  ].filter(Boolean).join(' ') || undefined;
   if (ctx.buildType === 'RELEASE' || ctx.buildType === 'AAB') {
     await ctx.log('info', 'Release signing runs after the sandbox exits. The upload key is not visible to project code.');
   }

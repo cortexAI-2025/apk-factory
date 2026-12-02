@@ -14,6 +14,11 @@ export interface Expectations {
   permissions?: string[];
   /** Origin the packaged Capacitor config must point to (https://host[:port]). */
   backendOrigin?: string;
+  /** Exact versionCode / versionName the artifact must carry. */
+  versionCode?: number;
+  versionName?: string;
+  /** Last versionCode already released: the artifact must be strictly greater (Android refuses downgrades, Play refuses reuse). */
+  minVersionCode?: number;
 }
 export type InspectedArtifact = ArtifactInfo & { checks: Check[] };
 
@@ -80,6 +85,20 @@ export function artifactChecks(info: ArtifactInfo, buildType: BuildType, expect:
   if (expect.permissions && expect.permissions.length) {
     const missing = expect.permissions.filter((p) => !info.permissions.includes(p));
     checks.push({ name: 'required-permissions', ok: missing.length === 0, detail: missing.length ? `missing ${missing.join(', ')}` : expect.permissions.join(', ') });
+  }
+  if (expect.versionCode !== undefined) {
+    checks.push({ name: 'expected-version-code', ok: info.versionCode === String(expect.versionCode), detail: `${info.versionCode ?? 'none'} vs ${expect.versionCode}` });
+  }
+  if (expect.versionName !== undefined) {
+    checks.push({ name: 'expected-version-name', ok: info.versionName === expect.versionName, detail: `${info.versionName ?? 'none'} vs ${expect.versionName}` });
+  }
+  if (expect.minVersionCode !== undefined) {
+    const got = Number(info.versionCode);
+    checks.push({
+      name: 'version-code-increases',
+      ok: Number.isInteger(got) && got > expect.minVersionCode,
+      detail: `${info.versionCode ?? 'none'} must be > ${expect.minVersionCode} (last released)`,
+    });
   }
   if (expect.backendOrigin) {
     let origin = '';

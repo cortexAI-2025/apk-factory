@@ -172,3 +172,25 @@ test('workflow: the build job never receives a signing secret', () => {
   const sign = yml.slice(yml.indexOf('\n  sign:'));
   assert.ok(!/path: source/.test(sign), 'sign job must not check out the project');
 });
+
+test('validate-request: Android version inputs (UFUS update after rc.5 = 105)', () => {
+  const base = { REQ_REPOSITORY: 'cortexAI-2025/AFUS-MA', REQ_REF: 'main' };
+  const ok = validate({ ...base, REQ_VERSION_CODE: '106', REQ_VERSION_NAME: '1.0.0-rc.6', REQ_MIN_VERSION_CODE: '105' });
+  assert.equal(ok.code, 0, ok.stderr);
+  assert.equal(ok.outputs.version_code, '106');
+  assert.equal(ok.outputs.version_name, '1.0.0-rc.6');
+  assert.equal(ok.outputs.min_version_code, '105');
+  const none = validate(base);
+  assert.equal(none.code, 0);
+  assert.equal(none.outputs.version_code, '');
+  for (const bad of [
+    { REQ_VERSION_CODE: '0' }, { REQ_VERSION_CODE: '2100000001' }, { REQ_VERSION_CODE: '106;id' }, { REQ_VERSION_CODE: '1.5' },
+    { REQ_VERSION_NAME: '1.0 -Pevil=1' }, { REQ_VERSION_NAME: "1.0'" }, { REQ_VERSION_NAME: '$(id)' },
+    { REQ_MIN_VERSION_CODE: 'x' },
+    { REQ_VERSION_CODE: '105', REQ_MIN_VERSION_CODE: '105' },   // reuse: refused
+    { REQ_VERSION_CODE: '1', REQ_MIN_VERSION_CODE: '105' },     // regression: refused
+  ]) {
+    const r = validate({ ...base, ...bad });
+    assert.equal(r.code, 1, JSON.stringify(bad));
+  }
+});

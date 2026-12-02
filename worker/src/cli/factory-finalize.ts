@@ -10,6 +10,7 @@
  *        [--expect-package id] [--expect-target-sdk 36] [--expect-signer-sha256 hex]
  *        [--require-permissions CAMERA,INTERNET] [--expect-backend-origin https://host]
  *        [--source-repo o/r --source-ref sha --source-dir d] [--allow-ephemeral-key true]
+ *        [--expect-version-code 106] [--expect-version-name 1.0.0] [--min-version-code 105]
  *
  * A release is never signed with a generated key unless --allow-ephemeral-key true.
  */
@@ -19,6 +20,7 @@ import * as os from 'os';
 import * as path from 'path';
 import { promisify } from 'util';
 import { redact } from '../security/redact';
+import { parseVersionCode, parseVersionName } from '../versioning';
 import {
   BUILD_REPORT, MANIFEST, BuildType, Expectations, inspectAll, isRelease, normalizePermissions,
   normalizeSha256, parseArgs, toBuildType,
@@ -61,7 +63,13 @@ async function main(): Promise<number> {
     signerSha256: normalizeSha256(args['expect-signer-sha256']),
     permissions: normalizePermissions(args['require-permissions']),
     backendOrigin: args['expect-backend-origin'] ? new URL(args['expect-backend-origin']).origin : undefined,
+    versionCode: parseVersionCode(args['expect-version-code'], '--expect-version-code'),
+    versionName: parseVersionName(args['expect-version-name']),
+    minVersionCode: parseVersionCode(args['min-version-code'], '--min-version-code'),
   };
+  if (expect.versionCode !== undefined && expect.minVersionCode !== undefined && expect.versionCode <= expect.minVersionCode) {
+    throw new Error(`--expect-version-code ${expect.versionCode} must be greater than --min-version-code ${expect.minVersionCode}`);
+  }
 
   let failure: string | undefined;
   let signing: Record<string, unknown> = { kind: 'debug-key', note: 'Android debug key: installable for testing, never accepted by Google Play' };
