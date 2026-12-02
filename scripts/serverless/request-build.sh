@@ -64,7 +64,7 @@ echo "Run finished: ${conclusion}"
 
 mkdir -p "$out"
 name="$(gh api "repos/${FACTORY}/actions/runs/${run_id}/artifacts" \
-  --jq '[.artifacts[] | select(.name | endswith("-unsigned") | not)] | sort_by(.created_at) | last | .name')"
+  --jq '[.artifacts[] | select(.name | endswith("-build") | not)] | sort_by(.created_at) | last | .name')"
 [ -n "$name" ] && [ "$name" != null ] || { echo "no artifact published" >&2; exit 1; }
 id="$(gh api "repos/${FACTORY}/actions/runs/${run_id}/artifacts" --jq ".artifacts[] | select(.name == \"${name}\") | .id")"
 gh api "repos/${FACTORY}/actions/artifacts/${id}/zip" > "$out/${name}.zip"

@@ -1,237 +1,164 @@
 # Serverless build engine (V1.1)
 
-Build an Android APK or AAB from an allow-listed GitHub repository on a fresh
-GitHub-hosted runner. No permanent server, no Docker host, no database. The same
-pipeline code as the Docker worker runs: `worker/dist/cli/factory-build.js`
-calls the existing stages (extract → detect → validate → scan → build → output)
-with `RUNTIME=local` on the runner VM.
+Build an Android APK or AAB from an allow-listed GitHub repository on fresh
+GitHub-hosted runners. No permanent server, no Docker host, no database, no
+subscription. The same pipeline code as the Docker worker runs:
+`worker/dist/cli/factory-build.js` calls the existing stages (extract → detect →
+validate → scan → build → output) with `RUNTIME=local`.
 
-The Docker architecture (`docker/`, `backend/`, `worker/`) is unchanged and still
-the path for the hosted SaaS.
+The Docker architecture (`docker/`, `backend/`, `worker/`) is unchanged and remains
+the path for the hosted SaaS. Agents use the MCP server (`MCP_SERVER.md`). Risks and
+mitigations: `SECURITY_AUDIT_SERVERLESS.md`.
 
-## What changed in V1.1
+## How a build runs
 
-| Area | Change |
-|---|---|
-| JDK | Builder image ships JDK 17 **and** JDK 21 (`JAVA_HOME_17`, `JAVA_HOME_21`). JDK 17 stays the default. The entrypoint selects one from `JAVA_VERSION=17\|21` and refuses anything else. |
-| Detection | `worker/src/detection/java-version.ts` picks the JDK: Capacitor ≥ 7 → 21; `JavaVersion.VERSION_21`, `jvmToolchain(21)`, `JavaLanguageVersion.of(21)`, `jvmTarget 21` → 21; otherwise 17. An explicit `17`/`21` wins. JDK 21 on a Gradle wrapper older than 8.5, or JDK 17 on a Capacitor 8 project, is reported as a conflict and the build stops before Gradle runs. |
-| SDK levels | `variables.gradle` (Capacitor, Cordova) is read for `compileSdkVersion`, `targetSdkVersion`, `minSdkVersion`. `targetSdk` is a new detected field. |
-| Android SDK 36 | Already in the image (`platforms;android-36`, `build-tools;36.0.0`); the image build now fails if either is missing. |
-| Serverless | `.github/workflows/universal-build.yml`, CLIs `factory-plan`, `factory-build`, `factory-sign`, `scripts/serverless/*`. |
-| Artifacts | APK/AAB + `.sha256` + `build-manifest.json` + `build.log`, inspected with aapt2/apksigner (APK) or the protobuf manifest + jarsigner (AAB). |
+| Job | Machine | Runs project code | Secrets | Output |
+|---|---|---|---|---|
+| `build` | fresh runner | yes (npm scripts, Gradle plugins, Flutter) | read-only checkout token, not persisted | artifacts + `build-report.json`, **untrusted** |
+| `verify` (debug) | new runner | no (checks out apk-factory only) | none | verified artifacts + `build-manifest.json` |
+| `sign` (release) | new runner, environment `release-signing` | no | signing keystore | signed + verified artifacts + `build-manifest.json` |
 
-Engines (Android native Java/Kotlin, React Native CLI, Expo managed/bare,
-Capacitor, Cordova, Flutter) are unchanged.
+`build` validates the request, enforces confidentiality, checks out the exact
+commit, validates Gradle wrapper JARs against Gradle's official checksums,
+detects the framework and JDK, installs only the toolchains needed (Flutter only
+for Flutter projects), builds. Release artifacts leave it unsigned.
 
-## Triggering a build
+`verify`/`sign` never trust the build machine: they download the artifacts, sign
+(release), inspect them again (aapt2, apksigner, jarsigner, protobuf manifest for
+AAB), run the checks with expectations taken from the validated request, and
+write the manifest. A project that forges an artifact or a report fails there.
 
-### 1. Actions tab
+## Rules
 
-Actions → **Universal build** → *Run workflow*. The workflow file must be on the
-default branch (`main`) for the button and the REST endpoint to exist: GitHub only
-lists `workflow_dispatch` workflows that are on the default branch.
+- **Allow-list:** `config/serverless-sources.txt` (`owner/repo` or `owner/*`),
+  read at the factory commit being run.
+- **Confidentiality:** a private source is built only by a workflow run that
+  belongs to that same repository (`workflow_call` from the client repository), so
+  logs and artifacts keep the code's visibility. If the visibility cannot be
+  read, the source is treated as private. The public apk-factory therefore never
+  builds a private client project.
+- **Signing:** a release is signed only with the keystore given as secrets, and
+  the artifact must carry exactly that keystore's certificate (plus
+  `expect_signer_sha256` when given). No keystore → the release fails. A
+  throw-away key is possible only with `allow_ephemeral_key: true`
+  (`workflow_call` only, used by the self-test on the sample project); the
+  manifest then says `ephemeral-generated-key`. A release signed with the Android
+  debug key fails.
+- **JDK:** `auto` picks 21 for Capacitor ≥ 7 or Gradle sources targeting Java 21,
+  else 17. JDK 21 with a Gradle wrapper older than 8.5 is refused before Gradle runs.
 
-### 2. REST API (agents, scripts)
+## Triggering
 
-```bash
-gh api -X POST repos/cortexAI-2025/apk-factory/actions/workflows/universal-build.yml/dispatches \
-  -f ref=main \
-  -f 'inputs[source_repository]=AiWorkPay-SASU/AFUS-MA' \
-  -f 'inputs[commit]=<40-char sha>' \
-  -f 'inputs[source_dir]=mobile' \
-  -f 'inputs[framework]=CAPACITOR' \
-  -f 'inputs[artifact]=apk' -f 'inputs[mode]=debug' -f 'inputs[java]=auto' \
-  -f 'inputs[expect_package]=pro.afusma.app' \
-  -f 'inputs[request_id]=qa-2026-12-01-1'
-```
+1. **Client repository (private projects)** — a caller workflow pinned to a factory
+   commit, e.g. `AiWorkPay-SASU/afus-ma:.github/workflows/apk-factory.yml`:
 
-The token needs `actions: write` on `cortexAI-2025/apk-factory`. GitHub returns
-`204` without a run id; find the run by the request id, which ends the run name
-(`build <repo> <artifact>/<mode> <request_id>`).
+   ```yaml
+   jobs:
+     android:
+       uses: cortexAI-2025/apk-factory/.github/workflows/universal-build.yml@<factory sha>
+       with:
+         factory_ref: <same factory sha>
+         source_repository: ${{ github.repository }}
+         commit: <40-char sha>
+         source_dir: mobile
+         artifact: aab
+         mode: release
+         expect_package: pro.afusma.app
+       secrets:
+         SIGNING_KEYSTORE_BASE64: ${{ secrets.AFUS_KEYSTORE_BASE64 }}
+         SIGNING_KEYSTORE_PASSWORD: ${{ secrets.AFUS_KEYSTORE_PASSWORD }}
+         SIGNING_KEY_ALIAS: ${{ secrets.AFUS_KEY_ALIAS }}
+         SIGNING_KEY_PASSWORD: ${{ secrets.AFUS_KEY_PASSWORD }}
+   ```
 
-`scripts/serverless/request-build.sh` does all of it (dispatch, find the run,
-wait, download, verify every `.sha256`, print the manifest, exit 0 only on
-`SUCCESS`):
-
-```bash
-scripts/serverless/request-build.sh --repo AiWorkPay-SASU/AFUS-MA --commit <sha> \
-  --dir mobile --framework CAPACITOR --artifact aab --mode release --out ./dist
-```
-
-### 3. From another workflow (`workflow_call`)
-
-```yaml
-jobs:
-  android:
-    uses: cortexAI-2025/apk-factory/.github/workflows/universal-build.yml@<factory sha>
-    with:
-      factory_ref: <same factory sha>     # required when called from another repository
-      source_repository: ${{ github.repository }}
-      commit: ${{ github.sha }}
-      source_dir: mobile
-      artifact: apk
-      mode: debug
-    secrets: inherit                      # SOURCE_REPO_TOKEN, SIGNING_* if the caller has them
-```
-
-Called this way the run belongs to the **caller's** repository: a private caller
-keeps logs and artifacts private, and the minutes count against the caller's
-account.
+2. **Public projects** — Actions → Universal build → Run workflow, or REST
+   `POST /repos/cortexAI-2025/apk-factory/actions/workflows/universal-build.yml/dispatches`
+   (the workflow must be on `main` for dispatch to exist).
+3. **Agents** — MCP `request_build` (`MCP_SERVER.md`) or `scripts/serverless/request-build.sh`.
 
 ## Inputs
 
-| Input | Values | Default | Notes |
-|---|---|---|---|
-| `source_repository` | `owner/name` | — | Must match `config/serverless-sources.txt` (`owner/repo` or `owner/*`). |
-| `ref` | branch or tag | `main` | Ignored when `commit` is set. |
-| `commit` | 40-hex SHA | empty | The checkout is verified to be exactly this commit. |
-| `framework` | `auto`, `ANDROID_NATIVE`, `REACT_NATIVE_CLI`, `EXPO_MANAGED`, `EXPO_BARE`, `CAPACITOR`, `CORDOVA`, `FLUTTER` | `auto` | Not `auto` → the build fails if detection disagrees. Flutter SDK is installed only for Flutter projects. |
-| `source_dir` | relative path | `.` | Must stay inside the repository (checked after checkout with `realpath`). |
-| `artifact` | `apk`, `aab` | `apk` | AAB is release-only. |
-| `mode` | `debug`, `release` | `debug` | |
-| `java` | `auto`, `17`, `21` | `auto` | |
-| `android_sdk` | 30–39 | `36` | Installed with `sdkmanager`; the project's own `compileSdk` is installed too. |
-| `backend_url` | `https://…` | empty | Exposed to the build as `APK_FACTORY_BACKEND_URL`. The project decides whether to read it; the factory never edits project code. |
-| `expect_package` | applicationId | empty | Fails the build when the artifact has another package. |
-| `request_id` | `[A-Za-z0-9._:-]{1,64}` | empty | Correlation id for the caller. |
-
-Every input is validated by `scripts/serverless/validate-request.sh` before any
-checkout. Inputs reach shell steps only through `env:`; no `${{ }}` expression
-appears inside a `run:` block (enforced by a unit test).
-
-## Secrets
-
-| Secret | Used by | Purpose |
+| Input | Values | Notes |
 |---|---|---|
-| `SOURCE_REPO_TOKEN` | build job, checkout only | Fine-grained token with **Contents: read** on the private source repositories. Not needed for public sources. `persist-credentials: false`: it is not left in `.git/config`. |
-| `SIGNING_KEYSTORE_BASE64` | sign job only | Upload keystore, base64. |
-| `SIGNING_KEYSTORE_PASSWORD`, `SIGNING_KEY_ALIAS`, `SIGNING_KEY_PASSWORD` | sign job only | |
+| `source_repository` | `owner/name` | allow-listed |
+| `ref` / `commit` | branch or tag / 40-hex SHA | `commit` wins; the checkout is verified |
+| `framework` | `auto`, `ANDROID_NATIVE`, `REACT_NATIVE_CLI`, `EXPO_MANAGED`, `EXPO_BARE`, `CAPACITOR`, `CORDOVA`, `FLUTTER` | not `auto` → fails if detection disagrees. Expo stays experimental. |
+| `source_dir` | relative path | must stay inside the repository |
+| `artifact` / `mode` | `apk`/`aab` × `debug`/`release` | debug AAB = `bundleDebug` |
+| `java` | `auto`, `17`, `21` | |
+| `android_sdk` | 30–39 (default 36) | the project's own `compileSdk` is installed too |
+| `backend_url` | `https://…` | Capacitor: repoints the generated copy after `cap sync` (project hook `scripts/set-server-url.mjs` with `CAP_SERVER_URL` when present, else `server.url`/`allowNavigation`), then the packaged URL is checked |
+| `expect_package` | applicationId | checked |
+| `require_permissions` | comma list (`CAMERA,ACCESS_FINE_LOCATION`) | each must be declared |
+| `expect_signer_sha256` | certificate SHA-256 | release: must match the keystore and the artifact |
+| `request_id` | `[A-Za-z0-9._:-]{1,64}` | ends the run name; used by the MCP server |
+| `allow_ephemeral_key` | boolean, `workflow_call` only | tests only |
+| `factory_ref` | 40-hex SHA, `workflow_call` | required when called from another repository |
 
-Signing secrets are never visible to project code:
-
-1. The **build** job runs the project (npm scripts, Gradle plugins) and holds no
-   signing secret. Release artifacts leave it unsigned (`--defer-signing true`).
-2. The **sign** job runs on a new VM, checks out only apk-factory, downloads the
-   unsigned artifact, signs it (`factory-sign`), re-inspects it and re-runs every
-   check. It is bound to the `release-signing` environment, so the founder can add
-   required reviewers or scope the secrets there.
-
-Without `SIGNING_KEYSTORE_BASE64` the sign job signs with a key generated for that
-run and deleted afterwards; the manifest says `ephemeral-generated-key` and the
-artifact must not be uploaded to Google Play.
+Secrets (`workflow_call`): `SOURCE_REPO_TOKEN` (build job, checkout only),
+`SIGNING_KEYSTORE_BASE64`, `SIGNING_KEYSTORE_PASSWORD`, `SIGNING_KEY_ALIAS`,
+`SIGNING_KEY_PASSWORD` (sign job only).
 
 ## Outputs
 
-One workflow artifact, `apk-factory-<run id>-<attempt>[-<request id>]`, kept 14 days:
+Artifact `apk-factory-<run>-<attempt>[-<request_id>]` (14 days), in the repository
+that ran the workflow: the APK/AAB, `<file>.sha256`, `build-manifest.json`,
+`build.log`. The untrusted build output (`…-build`, 3 days) is kept for diagnosis
+only.
 
-```
-app-debug.apk | app-release.apk | app-release.aab
-<artifact>.sha256          sha256sum -c compatible
-build-manifest.json        see below
-build.log                  pipeline log, secrets redacted
-```
-
-Release runs also leave `…-unsigned` (the build job output) for diagnosis.
-
-`build-manifest.json` (`schema: apk-factory/build-manifest@1`):
-
-- `status`: `SUCCESS`, `FAILED`, or `BUILT_UNSIGNED` (only between the two jobs).
-- `source`: repository, exact commit, directory.
-- `request`: artifact, mode, java, build type, expectations.
-- `toolchain`: detected framework and versions (Gradle, AGP, Kotlin, Capacitor,
-  compile/target/min SDK…), JDK used, Node version.
-- `security`: source scan result and findings (critical/high block the build).
-- `signing`: `debug-key`, `provided-keystore` or `ephemeral-generated-key`.
-- `artifacts[]`: file, size, SHA-256, ZIP integrity, package, versionName,
-  versionCode, min/target/compile SDK, permissions, debuggable, signature
-  (verified, schemes, signer SHA-256, subject), and the list of checks.
-- `ci`: factory commit, workflow ref, run id.
+`build-manifest.json` (`apk-factory/build-manifest@2`): `status`
+(`SUCCESS`/`FAILED`), `failure`, `source` (repository, commit, directory),
+`request` (artifact, mode, expectations), `signing` (`debug-key`,
+`provided-keystore` + certificate SHA-256, or `ephemeral-generated-key`),
+`artifacts[]` (file, size, SHA-256, ZIP integrity, package, versionName,
+versionCode, min/target/compile SDK, permissions, debuggable, signature schemes,
+signer SHA-256 and subject, packaged Capacitor URL, checks), `buildReport`
+(copied from the build machine, untrusted: framework, versions, JDK, source scan),
+`ci`.
 
 Checks (any failure fails the run): non-empty, ZIP integrity, manifest readable,
-signature verified, not debuggable (release), expected package, expected target SDK.
+signature verified; release: not debuggable, not the Android debug key, signer =
+keystore certificate; plus expected package, target SDK, permissions, backend.
 
-## Running the same thing without GitHub
+## Consolidation with `android-on-demand.yml`
 
-On any Linux host with Node 22, the JDK(s) and an Android SDK:
+`work/apk-factory-serverless:.github/workflows/android-on-demand.yml` (PR #8) is
+covered as follows; nothing of it is lost:
+
+| android-on-demand | universal-build |
+|---|---|
+| allow-list `cortexAI-2025/apk-factory`, `AiWorkPay-SASU/AFUS-MA` | `config/serverless-sources.txt` (same entries + owner wildcards) |
+| private UFUS builds only inside AFUS-MA | general rule for every private source, fail closed |
+| UFUS: full SHA, Java 21, SDK 36 | the UFUS caller pins the commit, Java 21, SDK 36; JDK auto-detection refuses JDK 17 for Capacitor 8 |
+| `staging_origin` rewrite of `capacitor.config.json` + fallback pages, production host refused | `backend_url`: generated copy only (sources untouched), project hook first (UFUS `set-server-url.mjs` also handles the fallback pages' `data-server`), packaged URL checked. Refusing a given host is a per-project policy, not hard-coded |
+| debug APK / debug AAB | debug and release, APK and AAB |
+| application id, location permissions, debug signer, v2 scheme checks | `expect_package`, `require_permissions`, signature checks, on a clean machine |
+| `SHA256SUMS` + `manifest.json` | per-file `.sha256` + `build-manifest.json` (superset) |
+| retention 3 days | 14 days for verified artifacts, 3 for the untrusted build output |
+
+The Python tests of that branch are superseded by `worker/tests/serverless-*.test.cjs`
+(same cases: refused refs/dirs/hosts, missing output, staging check, checksums).
+PR #8 can be closed once this branch is merged.
+
+## Local use (no GitHub)
 
 ```bash
 cd worker && npm ci && npm run build && cd ..
 node worker/dist/cli/factory-plan.js --source ../afus-ma/mobile
-ANDROID_HOME=… node worker/dist/cli/factory-build.js --source ../afus-ma/mobile --out out \
-  --artifact aab --mode release --defer-signing true --expect-package pro.afusma.app
-KEYSTORE_PATH=… KEYSTORE_PASSWORD=… node worker/dist/cli/factory-sign.js --dir out
+ANDROID_HOME=… node worker/dist/cli/factory-build.js --source ../afus-ma/mobile --out out --artifact aab --mode release
+KEYSTORE_PATH=… KEYSTORE_PASSWORD=… KEYSTORE_ALIAS=… node worker/dist/cli/factory-finalize.js \
+  --dir out --artifact aab --mode release --expect-package pro.afusma.app
 ```
 
-`RUNTIME=local` means no container isolation: use it on a disposable VM (as on
-GitHub runners), never on a host that holds other secrets.
+`RUNTIME=local` has no container isolation: use a disposable machine, and run
+`factory-finalize` (with the keystore) on a different machine from `factory-build`.
 
-## Cost and quotas
+## Cost
 
-- `apk-factory` is public: standard GitHub-hosted runners are free with no minute
-  quota. Logs and artifacts of its runs are **public** (artifacts are downloadable
-  by any signed-in GitHub user).
-- For a private or confidential project, call the workflow with `workflow_call`
-  from the private repository: logs and artifacts stay private, and minutes count
-  against that account's plan (2,000 min/month on GitHub Free). A UFUS debug build
-  took about 3 minutes on the validation host (npm install + Gradle); the time on
-  GitHub runners, including toolchain setup, has not been measured yet.
-- Nothing runs on a schedule or on push, except `universal-build-selftest.yml`,
-  which builds this repository's own reference project when the engine changes.
-
-## Agent interface (CTO AIWORKPAY, Open Cortex Code, Builder, QA, REDLAC, ACDA)
-
-Available and tested mechanism: **GitHub REST `workflow_dispatch`**, through
-`scripts/serverless/request-build.sh` or the equivalent HTTP calls:
-
-| Step | Call |
-|---|---|
-| Submit | `POST /repos/cortexAI-2025/apk-factory/actions/workflows/universal-build.yml/dispatches` |
-| Find run | `GET /repos/cortexAI-2025/apk-factory/actions/workflows/universal-build.yml/runs?event=workflow_dispatch` → match `display_title` ending with the request id |
-| Status | `GET /repos/cortexAI-2025/apk-factory/actions/runs/{run_id}` |
-| Artifact | `GET /repos/cortexAI-2025/apk-factory/actions/runs/{run_id}/artifacts` → `GET …/artifacts/{id}/zip` |
-
-Each agent needs its own token with `actions: write` on apk-factory (and nothing
-else); the allow-list decides which sources it may build. A standard request is
-the JSON of the inputs table above; a standard response is `build-manifest.json`.
-
-**MCP:** no MCP server for the factory exists in this repository, and none has been
-tested. An agent that has a GitHub MCP connector able to call
-`workflow_dispatch` can use the REST flow above through it; that path has not been
-verified here.
-
-## Validation record (2026-12-01)
-
-Run on a disposable Linux host with the serverless CLI (`RUNTIME=local`), JDK 17
-and 21, Android SDK platform 36 / build-tools 36.0.0:
-
-| Project | Request | Result |
-|---|---|---|
-| UFUS `AiWorkPay-SASU/AFUS-MA@1d17226` `mobile/` (Capacitor 8.5.2, AGP 8.13.0, Gradle 8.14.3) | apk / debug / auto → JDK 21 | SUCCESS, `app-debug.apk` 4,567,305 B, SHA-256 `3675bb52b09fe1fd15a3ed16a8d8f026478035fea037289e6b41d7dda1701373`, `pro.afusma.app` 1.0.0 (1), min 24 / target 36 / compile 36, v2 debug signature verified |
-| same, second clean build | apk / debug | identical SHA-256 (byte-reproducible) |
-| same | aab / release, isolated signing, no keystore | SUCCESS, 3,479,570 B, jar signature verified, not debuggable, target 36 |
-| same | apk / release, isolated signing, no keystore | SUCCESS, `app-release.apk`, v2+v3 verified, not debuggable |
-| `examples/reference-android` (AGP 8.2.2, Gradle 8.2.1) | apk / debug / auto → JDK 17 (with `JAVA_HOME` on 21) | SUCCESS, v2 verified |
-| same | `--java 21` | refused before Gradle: "Gradle 8.2.1 cannot run on JDK 21" |
-
-UFUS source was built from an isolated copy; no file of the UFUS repository was
-modified. Permissions declared by UFUS: `CAMERA`, `INTERNET`, and the AndroidX
-`DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`.
-
-Builder image: built up to the new JDK/SDK gate; inside it JDK 17.0.21 and
-21.0.13 are present, `JAVA_VERSION=17|21` switches `JAVA_HOME`, `JAVA_VERSION=11`
-exits 2, platforms 29–37 and build-tools 36.0.0 are present.
-
-On GitHub-hosted runners (branch `feature/serverless-build-engine` @ `4743f43`):
-
-| Run | Result |
-|---|---|
-| Universal build self-test 46741782638 — debug APK, JDK auto | SUCCESS: JDK 17 selected, v2 signature verified, all checks PASS |
-| same — release AAB, isolated signing | SUCCESS: build job produced an unsigned AAB without any secret; sign job (new VM, no project checkout) signed it, jar signature verified, not debuggable |
-| CI 46741782515 — typecheck/unit, ZIP → APK + emulator, Docker native, webview (Capacitor/Cordova), flutter | SUCCESS with the rebuilt builder image (JDK 17 + 21) |
-| CI 46741782515 — Docker react-native | first attempt FAILED on Maven Central HTTP 429 (rate limit while resolving `gson-2.9.1.pom`); re-run of the job: SUCCESS |
-| CI 46741782515 — Docker expo (experimental, non-blocking) | FAILED: `CXX1210 expo-modules-core … No compatible library found` (native CMake/prefab). Same error on run 46511397680, which does not contain these changes: pre-existing, not a regression |
-
-Not yet run: UFUS through the workflow itself. AFUS-MA is private, so the
-workflow needs a `SOURCE_REPO_TOKEN` secret (Contents: read on AFUS-MA), and
-`workflow_dispatch` is only available once `universal-build.yml` is on `main`.
-Until then UFUS can go through `workflow_call` from AFUS-MA (see above).
+- apk-factory is public: its own runs (self-test, public projects) use free
+  standard runners.
+- Private projects run in their own repository and use that account's minutes
+  (GitHub Free: 2,000 min/month). A UFUS set (debug APK + release AAB + release
+  APK) is three build jobs plus three short verify/sign jobs.
+- Nothing runs on a schedule. `universal-build-selftest.yml` runs on changes to the
+  engine only.
