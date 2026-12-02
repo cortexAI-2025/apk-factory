@@ -18,6 +18,7 @@ import fs from 'fs';
 import path from 'path';
 import { BuildEngine, ComposedCommand } from './types';
 import { PipelineContext } from '../pipeline/types';
+import { flutterVersionArgs } from '../versioning';
 
 const ABIS = 'android-arm,android-arm64,android-x64';
 
@@ -89,7 +90,8 @@ export function stripFlutterTemplateDebugSigning(projectRoot: string): boolean {
 }
 
 function flutterInvocation(ctx: PipelineContext, extraGradleArgs?: string): string {
-  const tail = extraGradleArgs ? ` -- ${extraGradleArgs}` : '';
+  const version = flutterVersionArgs(ctx.versionCode, ctx.versionName).map((a) => ` ${a}`).join('');
+  const tail = `${version}${extraGradleArgs ? ` -- ${extraGradleArgs}` : ''}`;
   if (ctx.buildType === 'AAB_DEBUG') return `flutter build appbundle --debug --target-platform ${ABIS}${tail}`;
   if (ctx.buildType === 'AAB') return `flutter build appbundle --release --target-platform ${ABIS}${tail}`;
   if (ctx.buildType === 'RELEASE') return `flutter build apk --release --target-platform ${ABIS}${tail}`;

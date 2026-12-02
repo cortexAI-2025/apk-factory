@@ -36,6 +36,9 @@ on:
       expect_package:      { description: 'Fail unless the artifact has this applicationId', required: false, type: string, default: '' }
       require_permissions: { description: 'Comma list of permissions that must be declared', required: false, type: string, default: '' }
       expect_signer_sha256: { description: 'Release: SHA-256 of the official signing certificate', required: false, type: string, default: '' }
+      version_code:        { description: 'Android versionCode to build (empty: the project value)', required: false, type: string, default: '' }
+      version_name:        { description: 'Android versionName to build (empty: the project value)', required: false, type: string, default: '' }
+      min_version_code:    { description: 'Last released versionCode: the artifact must be strictly greater', required: false, type: string, default: '' }
       request_id:          { description: 'Caller id, shown in the run name and manifest', required: false, type: string, default: '' }
   workflow_call:
     inputs:
@@ -52,6 +55,9 @@ on:
       expect_package:      { required: false, type: string, default: '' }
       require_permissions: { required: false, type: string, default: '' }
       expect_signer_sha256: { required: false, type: string, default: '' }
+      version_code:        { required: false, type: string, default: '' }
+      version_name:        { required: false, type: string, default: '' }
+      min_version_code:    { required: false, type: string, default: '' }
       request_id:          { required: false, type: string, default: '' }
       allow_ephemeral_key: { description: 'Release only: allow a throw-away signing key when no keystore secret is given (tests)', required: false, type: boolean, default: false }
       factory_ref:         { description: 'apk-factory commit SHA to run (required when called from another repository)', required: false, type: string, default: '' }
@@ -93,6 +99,9 @@ jobs:
       backend_url: ${{ steps.req.outputs.backend_url }}
       require_permissions: ${{ steps.req.outputs.require_permissions }}
       expect_signer_sha256: ${{ steps.req.outputs.expect_signer_sha256 }}
+      version_code: ${{ steps.req.outputs.version_code }}
+      version_name: ${{ steps.req.outputs.version_name }}
+      min_version_code: ${{ steps.req.outputs.min_version_code }}
     steps:
       - name: Resolve factory revision
         id: factory
@@ -134,6 +143,9 @@ jobs:
           REQ_EXPECT_PACKAGE: ${{ inputs.expect_package }}
           REQ_REQUIRE_PERMISSIONS: ${{ inputs.require_permissions }}
           REQ_EXPECT_SIGNER_SHA256: ${{ inputs.expect_signer_sha256 }}
+          REQ_VERSION_CODE: ${{ inputs.version_code }}
+          REQ_VERSION_NAME: ${{ inputs.version_name }}
+          REQ_MIN_VERSION_CODE: ${{ inputs.min_version_code }}
           REQ_REQUEST_ID: ${{ inputs.request_id }}
         run: bash factory/scripts/serverless/validate-request.sh factory/config/serverless-sources.txt "$GITHUB_OUTPUT"
 
@@ -237,11 +249,14 @@ jobs:
           MODE: ${{ steps.req.outputs.mode }}
           JAVA: ${{ steps.req.outputs.java }}
           APK_FACTORY_BACKEND_URL: ${{ steps.req.outputs.backend_url }}
+          VERSION_CODE: ${{ steps.req.outputs.version_code }}
+          VERSION_NAME: ${{ steps.req.outputs.version_name }}
         run: |
           node factory/worker/dist/cli/factory-build.js \
             --source "source/$DIR" --out out \
             --artifact "$ARTIFACT" --mode "$MODE" --java "$JAVA" \
-            --expect-framework "$FRAMEWORK"
+            --expect-framework "$FRAMEWORK" \
+            ${VERSION_CODE:+--version-code "$VERSION_CODE"} ${VERSION_NAME:+--version-name "$VERSION_NAME"}
 
       - name: Result
         id: result
@@ -305,12 +320,16 @@ jobs:
           PKG: ${{ needs.build.outputs.expect_package }}
           PERMS: ${{ needs.build.outputs.require_permissions }}
           BACKEND: ${{ needs.build.outputs.backend_url }}
+          VERSION_CODE: ${{ needs.build.outputs.version_code }}
+          VERSION_NAME: ${{ needs.build.outputs.version_name }}
+          MIN_VERSION_CODE: ${{ needs.build.outputs.min_version_code }}
         run: |
           status=0
           node factory/worker/dist/cli/factory-finalize.js --dir out --artifact "$ARTIFACT" --mode "$MODE" \
             --source-repo "$REPO" --source-ref "$SHA" --source-dir "$DIR" \
             ${PKG:+--expect-package "$PKG"} ${PERMS:+--require-permissions "$PERMS"} \
-            ${BACKEND:+--expect-backend-origin "$BACKEND"} || status=$?
+            ${BACKEND:+--expect-backend-origin "$BACKEND"} \
+            ${VERSION_CODE:+--expect-version-code "$VERSION_CODE"} ${VERSION_NAME:+--expect-version-name "$VERSION_NAME"} ${MIN_VERSION_CODE:+--min-version-code "$MIN_VERSION_CODE"} || status=$?
           echo "status=$([ $status -eq 0 ] && echo SUCCESS || echo FAILED)" >> "$GITHUB_OUTPUT"
           node factory/scripts/serverless/summary.cjs out/build-manifest.json >> "$GITHUB_STEP_SUMMARY" || true
           exit $status
@@ -377,6 +396,9 @@ jobs:
           PERMS: ${{ needs.build.outputs.require_permissions }}
           BACKEND: ${{ needs.build.outputs.backend_url }}
           SIGNER: ${{ needs.build.outputs.expect_signer_sha256 }}
+          VERSION_CODE: ${{ needs.build.outputs.version_code }}
+          VERSION_NAME: ${{ needs.build.outputs.version_name }}
+          MIN_VERSION_CODE: ${{ needs.build.outputs.min_version_code }}
         run: |
           umask 077
           if [ -n "$KS_B64" ]; then
@@ -391,7 +413,8 @@ jobs:
             --source-repo "$REPO" --source-ref "$SHA" --source-dir "$DIR" \
             --allow-ephemeral-key "$ALLOW_EPHEMERAL" \
             ${PKG:+--expect-package "$PKG"} ${PERMS:+--require-permissions "$PERMS"} \
-            ${BACKEND:+--expect-backend-origin "$BACKEND"} ${SIGNER:+--expect-signer-sha256 "$SIGNER"} || status=$?
+            ${BACKEND:+--expect-backend-origin "$BACKEND"} ${SIGNER:+--expect-signer-sha256 "$SIGNER"} \
+            ${VERSION_CODE:+--expect-version-code "$VERSION_CODE"} ${VERSION_NAME:+--expect-version-name "$VERSION_NAME"} ${MIN_VERSION_CODE:+--min-version-code "$MIN_VERSION_CODE"} || status=$?
           rm -f "$RUNNER_TEMP/release.jks"
           echo "status=$([ $status -eq 0 ] && echo SUCCESS || echo FAILED)" >> "$GITHUB_OUTPUT"
           node factory/scripts/serverless/summary.cjs out/build-manifest.json >> "$GITHUB_STEP_SUMMARY" || true

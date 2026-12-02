@@ -8,7 +8,8 @@
 #   scripts/serverless/request-build.sh \
 #     --repo AiWorkPay-SASU/AFUS-MA --commit <sha> --dir mobile \
 #     --framework CAPACITOR --artifact apk --mode debug --java auto \
-#     --expect-package pro.afusma.app --out ./dist
+#     --expect-package pro.afusma.app --out ./dist \
+#     [--expect-signer-sha256 <hex>] [--version-code 106 --version-name 1.0.0 --min-version-code 105]
 #
 # Prints the run URL, waits for completion, downloads the artifact, verifies every
 # *.sha256 file and prints build-manifest.json. Exit 0 only when status is SUCCESS.
@@ -17,7 +18,7 @@ set -euo pipefail
 FACTORY="${APK_FACTORY_REPO:-cortexAI-2025/apk-factory}"
 WORKFLOW="universal-build.yml"
 FACTORY_REF="${APK_FACTORY_REF:-main}"
-repo="" ref="" commit="" dir="." framework="auto" artifact="apk" mode="debug" java="auto" sdk="36" backend="" pkg="" out="./apk-factory-out" rid="" timeout_min=90
+repo="" ref="" commit="" dir="." framework="auto" artifact="apk" mode="debug" java="auto" sdk="36" backend="" pkg="" signer="" vcode="" vname="" vmin="" out="./apk-factory-out" rid="" timeout_min=90
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -26,6 +27,8 @@ while [ $# -gt 0 ]; do
     --java) java="$2";; --android-sdk) sdk="$2";; --backend-url) backend="$2";;
     --expect-package) pkg="$2";; --out) out="$2";; --request-id) rid="$2";;
     --factory-ref) FACTORY_REF="$2";; --timeout-min) timeout_min="$2";;
+    --expect-signer-sha256) signer="$2";; --version-code) vcode="$2";; --version-name) vname="$2";;
+    --min-version-code) vmin="$2";;
     *) echo "unknown option $1" >&2; exit 2;;
   esac
   shift 2
@@ -40,7 +43,9 @@ gh api -X POST "repos/${FACTORY}/actions/workflows/${WORKFLOW}/dispatches" \
   -f "inputs[source_repository]=$repo" -f "inputs[ref]=$ref" -f "inputs[commit]=$commit" \
   -f "inputs[framework]=$framework" -f "inputs[source_dir]=$dir" -f "inputs[artifact]=$artifact" \
   -f "inputs[mode]=$mode" -f "inputs[java]=$java" -f "inputs[android_sdk]=$sdk" \
-  -f "inputs[backend_url]=$backend" -f "inputs[expect_package]=$pkg" -f "inputs[request_id]=$rid" > /dev/null
+  -f "inputs[backend_url]=$backend" -f "inputs[expect_package]=$pkg" -f "inputs[request_id]=$rid" \
+  -f "inputs[expect_signer_sha256]=$signer" -f "inputs[version_code]=$vcode" -f "inputs[version_name]=$vname" \
+  -f "inputs[min_version_code]=$vmin" > /dev/null
 
 # workflow_dispatch returns no run id: the request id is in the run name.
 run_id=""

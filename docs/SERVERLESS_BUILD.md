@@ -91,6 +91,9 @@ write the manifest. A project that forges an artifact or a report fails there.
 | `expect_package` | applicationId | checked |
 | `require_permissions` | comma list (`CAMERA,ACCESS_FINE_LOCATION`) | each must be declared |
 | `expect_signer_sha256` | certificate SHA-256 | release: must match the keystore and the artifact |
+| `version_code` | 1–2100000000 | Android `versionCode` of the artifact (empty: the project value). See *Versions and updates* |
+| `version_name` | `[0-9A-Za-z][0-9A-Za-z._+-]{0,63}` | Android `versionName` (empty: the project value) |
+| `min_version_code` | 1–2100000000 | last released `versionCode`: the artifact must be strictly greater |
 | `request_id` | `[A-Za-z0-9._:-]{1,64}` | ends the run name; used by the MCP server |
 | `allow_ephemeral_key` | boolean, `workflow_call` only | tests only |
 | `factory_ref` | 40-hex SHA, `workflow_call` | required when called from another repository |
@@ -141,6 +144,48 @@ covered as follows; nothing of it is lost:
 The Python tests of that branch are superseded by `worker/tests/serverless-*.test.cjs`
 (same cases: refused refs/dirs/hosts, missing output, staging check, checksums).
 PR #8 can be closed once this branch is merged.
+
+## Versions and updates
+
+An Android update installs only if it has the **same package**, the **same signing
+certificate** and a **higher `versionCode`**; Google Play also refuses a
+`versionCode` it has already seen. The factory checks all three on the
+finalization machine:
+
+| Request | Check (any failure fails the run) |
+|---|---|
+| `expect_package` | `expected-package` |
+| `expect_signer_sha256` | `expected-signer` (and the keystore's own certificate must match) |
+| `version_code` / `version_name` | `expected-version-code` / `expected-version-name` |
+| `min_version_code` | `version-code-increases`: `versionCode` > `min_version_code` |
+
+How the version is applied, without editing project code: Gradle engines (Android
+native, Capacitor, React Native, Expo, Cordova) get a factory-owned init script
+(`worker/src/versioning.ts`) that sets `versionCode`/`versionName` on every
+application variant output through the Android Gradle plugin Variant API
+(`androidComponents.onVariants`). It covers APK **and** AAB. The
+`android.injected.version.*` properties were tried first and are **not** used:
+the plugin ignores them for bundles (an AAB came out with `versionCode` 1, caught
+by `expected-version-code`). Flutter gets `--build-number` / `--build-name`.
+
+Validated on UFUS (`cortexAI-2025/AFUS-MA@374eac3`, `mobile/`, Capacitor 8.5.2,
+JDK 21), 2026-12-02, `RUNTIME=local`: AAB and APK release with
+`--version-code 106 --version-name 1.0.0-rc.6 --min-version-code 105`, signed
+locally with the official UFUS key: `pro.afusma.app` 106 / 1.0.0-rc.6, signer
+`aa2cd157…13ad`, APK v2+v3, every check PASS.
+
+### Official key kept off GitHub
+
+The build job never holds a key. To sign with a key that must not be stored in
+GitHub secrets: run the workflow (or `factory-build`) for the **unsigned** release
+artifact, download the build job's artifact, then on a trusted machine:
+
+```bash
+KEYSTORE_PATH=… KEYSTORE_PASSWORD=… KEYSTORE_ALIAS=… KEY_PASSWORD=… \
+node worker/dist/cli/factory-finalize.js --dir out --artifact aab --mode release \
+  --expect-package pro.afusma.app --expect-signer-sha256 <official cert sha256> \
+  --expect-version-code 106 --min-version-code 105
+```
 
 ## Local use (no GitHub)
 

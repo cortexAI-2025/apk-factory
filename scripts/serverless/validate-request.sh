@@ -2,7 +2,7 @@
 # Validates a serverless build request before anything is checked out.
 # Inputs come from the environment (never interpolated into shell code):
 #   REQ_REPOSITORY REQ_REF REQ_COMMIT REQ_FRAMEWORK REQ_SOURCE_DIR REQ_ARTIFACT
-#   REQ_MODE REQ_JAVA REQ_ANDROID_SDK REQ_BACKEND_URL REQ_EXPECT_PACKAGE REQ_REQUEST_ID
+#   REQ_MODE REQ_JAVA REQ_ANDROID_SDK REQ_BACKEND_URL REQ_EXPECT_PACKAGE REQ_VERSION_CODE REQ_VERSION_NAME REQ_MIN_VERSION_CODE REQ_REQUEST_ID
 #   REQ_REQUIRE_PERMISSIONS REQ_EXPECT_SIGNER_SHA256
 # Usage: validate-request.sh <allowlist file> [github output file]
 set -euo pipefail
@@ -76,6 +76,21 @@ if [ -n "$signer" ]; then
   [[ "$signer" =~ ^[0-9a-f]{64}$ ]] || fail "expect_signer_sha256 must be a SHA-256 certificate fingerprint"
 fi
 
+# Android version: same rules as worker/src/versioning.ts (Play maximum 2100000000).
+vcode="${REQ_VERSION_CODE:-}"
+if [ -n "$vcode" ]; then
+  [[ "$vcode" =~ ^[1-9][0-9]{0,9}$ ]] && [ "$vcode" -le 2100000000 ] || fail "version_code must be an integer between 1 and 2100000000"
+fi
+vname="${REQ_VERSION_NAME:-}"
+if [ -n "$vname" ]; then
+  [[ "$vname" =~ ^[0-9A-Za-z][0-9A-Za-z._+-]{0,63}$ ]] || fail "version_name has unsupported characters"
+fi
+vmin="${REQ_MIN_VERSION_CODE:-}"
+if [ -n "$vmin" ]; then
+  [[ "$vmin" =~ ^[1-9][0-9]{0,9}$ ]] && [ "$vmin" -le 2100000000 ] || fail "min_version_code must be an integer between 1 and 2100000000"
+  if [ -n "$vcode" ] && [ "$vcode" -le "$vmin" ]; then fail "version_code ($vcode) must be greater than min_version_code ($vmin)"; fi
+fi
+
 rid="${REQ_REQUEST_ID:-}"
 if [ -n "$rid" ]; then
   [[ "$rid" =~ ^[A-Za-z0-9._:-]{1,64}$ ]] || fail "request_id has unsupported characters"
@@ -96,6 +111,9 @@ emit() { if [ -n "$out" ]; then cat >> "$out"; else cat; fi; }
   echo "expect_package=${pkg}"
   echo "require_permissions=${perms}"
   echo "expect_signer_sha256=${signer}"
+  echo "version_code=${vcode}"
+  echo "version_name=${vname}"
+  echo "min_version_code=${vmin}"
   echo "request_id=${rid}"
   echo "release=$([ "$mode" = release ] && echo true || echo false)"
 } | emit

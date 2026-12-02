@@ -7,7 +7,7 @@
  *
  *   node worker/dist/cli/factory-build.js --source <dir> --out <dir>
  *        [--artifact apk|aab] [--mode debug|release] [--java auto|17|21]
- *        [--expect-framework CAPACITOR]
+ *        [--expect-framework CAPACITOR] [--version-code 106] [--version-name 1.0.0]
  *
  * APK_FACTORY_BACKEND_URL (optional): Capacitor projects are repointed to this
  * https origin after `cap sync` (generated copy only, never the sources).
@@ -20,11 +20,14 @@ import * as path from 'path';
 import type { PipelineContext, StageResult } from '../pipeline/types';
 import { redact } from '../security/redact';
 import { BUILD_REPORT, isRelease, parseArgs, toBuildType } from './finalize';
+import { parseVersionCode, parseVersionName } from '../versioning';
 
 async function main(): Promise<number> {
   const args = parseArgs(process.argv.slice(2));
   if (!args.source || !args.out) throw new Error('usage: --source <dir> --out <dir> [--artifact apk|aab] [--mode debug|release] [--java auto|17|21]');
   const buildType = toBuildType(args.artifact || 'apk', args.mode || 'debug');
+  const versionCode = parseVersionCode(args['version-code']);
+  const versionName = parseVersionName(args['version-name']);
   const source = path.resolve(args.source);
   const out = path.resolve(args.out);
   await fs.mkdir(out, { recursive: true });
@@ -53,6 +56,8 @@ async function main(): Promise<number> {
     buildType,
     autoFix: false,
     requestedJava: args.java || 'auto',
+    versionCode,
+    versionName,
     workspaceDir: '',
     projectRoot: '',
     gradleCommand: '',
@@ -104,6 +109,7 @@ async function main(): Promise<number> {
     status: failure ? 'FAILED' : 'BUILT',
     failure,
     buildType,
+    requestedVersion: { versionCode: versionCode ?? null, versionName: versionName ?? null },
     artifacts: artifacts.map((a) => path.basename(a)),
     toolchain: {
       framework: ctx.framework,

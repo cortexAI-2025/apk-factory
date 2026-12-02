@@ -21,6 +21,9 @@ export interface PipelineContext {
   sourceRepoPath?: string;    // if already cloned
   /** AAB_DEBUG (bundleDebug) is offered by the serverless engine only. */
   buildType: 'DEBUG' | 'RELEASE' | 'AAB' | 'AAB_DEBUG';
+  /** Requested Android versionCode / versionName (validated; see versioning.ts). */
+  versionCode?: number;
+  versionName?: string;
   autoFix: boolean;
 
   // Computed during pipeline
