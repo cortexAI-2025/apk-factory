@@ -1,0 +1,8 @@
+✓ registration lands on the dashboard
+✓ repository URL is the default way to import
+✓ ZIP imported from the UI (project card shown)
+✓ debug APK build is offered
+✓ UI showed an in-progress state before the result
+✗ UI reports the build as successful — Pending,Building
+
+5/6 checks passed (ui)

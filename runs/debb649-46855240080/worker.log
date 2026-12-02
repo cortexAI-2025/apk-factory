@@ -1,0 +1,43 @@
+[2026-12-02T09:55:06.067Z] [32minfo[39m: APK Factory Worker started {"concurrency":"2","redis":"localhost:6379"}
+[2026-12-02T09:55:18.352Z] [32minfo[39m: Processing build job 1 {"buildId":"4f154c2a-608e-471f-a72d-e1a0293ad4c4"}
+[2026-12-02T09:55:18.352Z] [32minfo[39m: [4f154c2a-608e-471f-a72d-e1a0293ad4c4] BuildExecutor.run — type=DEBUG autoFix=true
+[2026-12-02T09:55:18.371Z] [32minfo[39m: [4f154c2a-608e-471f-a72d-e1a0293ad4c4] Running stage: EXTRACTING
+[2026-12-02T09:55:18.380Z] [32minfo[39m: [4f154c2a-608e-471f-a72d-e1a0293ad4c4] ─── Stage 1/6: EXTRACT ─────────────────────────────
+[2026-12-02T09:55:18.407Z] [32minfo[39m: [4f154c2a-608e-471f-a72d-e1a0293ad4c4] Prepared isolated workspace: /workspace
+[2026-12-02T09:55:18.412Z] [32minfo[39m: [4f154c2a-608e-471f-a72d-e1a0293ad4c4] Running stage: DETECTING
+[2026-12-02T09:55:18.417Z] [32minfo[39m: [4f154c2a-608e-471f-a72d-e1a0293ad4c4] ─── Stage 2/6: DETECT ──────────────────────────────
+[2026-12-02T09:55:18.427Z] [32minfo[39m: [4f154c2a-608e-471f-a72d-e1a0293ad4c4] Framework        : ANDROID_NATIVE (confidence 100%)
+[2026-12-02T09:55:18.430Z] [32minfo[39m: [4f154c2a-608e-471f-a72d-e1a0293ad4c4] Package manager  : n/a
+[2026-12-02T09:55:18.432Z] [32minfo[39m: [4f154c2a-608e-471f-a72d-e1a0293ad4c4] Gradle version   : 8.2.1
+[2026-12-02T09:55:18.435Z] [32minfo[39m: [4f154c2a-608e-471f-a72d-e1a0293ad4c4] AGP version      : 8.2.2
+[2026-12-02T09:55:18.438Z] [32minfo[39m: [4f154c2a-608e-471f-a72d-e1a0293ad4c4] compileSdkVersion: 34
+[2026-12-02T09:55:18.441Z] [32minfo[39m: [4f154c2a-608e-471f-a72d-e1a0293ad4c4] minSdkVersion    : 24
+[2026-12-02T09:55:18.444Z] [32minfo[39m: [4f154c2a-608e-471f-a72d-e1a0293ad4c4] targetSdkVersion : 34
+[2026-12-02T09:55:18.447Z] [32minfo[39m: [4f154c2a-608e-471f-a72d-e1a0293ad4c4] Java             : 17 (AGP 8.2.2 needs JDK 17+)
+[2026-12-02T09:55:18.449Z] [32minfo[39m: [4f154c2a-608e-471f-a72d-e1a0293ad4c4] Native language  : JAVA
+[2026-12-02T09:55:18.457Z] [32minfo[39m: [4f154c2a-608e-471f-a72d-e1a0293ad4c4] Detected ANDROID_NATIVE (confidence 100%) from: app/build.gradle declares an Android plugin; gradlew wrapper present.
+[2026-12-02T09:55:18.460Z] [32minfo[39m: [4f154c2a-608e-471f-a72d-e1a0293ad4c4] Running stage: VALIDATING
+[2026-12-02T09:55:18.464Z] [32minfo[39m: [4f154c2a-608e-471f-a72d-e1a0293ad4c4] ─── Stage 3/6: VALIDATE ────────────────────────────
+[2026-12-02T09:55:18.466Z] [32minfo[39m: [4f154c2a-608e-471f-a72d-e1a0293ad4c4] ✓ gradlew found and made executable
+[2026-12-02T09:55:18.469Z] [32minfo[39m: [4f154c2a-608e-471f-a72d-e1a0293ad4c4] ✓ gradle-wrapper.properties found
+[2026-12-02T09:55:18.472Z] [32minfo[39m: [4f154c2a-608e-471f-a72d-e1a0293ad4c4] ✓ build.gradle found at project root
+[2026-12-02T09:55:18.475Z] [32minfo[39m: [4f154c2a-608e-471f-a72d-e1a0293ad4c4] ✓ app/build.gradle found
+[2026-12-02T09:55:18.477Z] [32minfo[39m: [4f154c2a-608e-471f-a72d-e1a0293ad4c4] ✓ AndroidManifest.xml found
+[2026-12-02T09:55:18.481Z] [32minfo[39m: [4f154c2a-608e-471f-a72d-e1a0293ad4c4] ✓ settings.gradle found
+[2026-12-02T09:55:18.483Z] [32minfo[39m: [4f154c2a-608e-471f-a72d-e1a0293ad4c4] Gradle command: ./gradlew assembleDebug
+[2026-12-02T09:55:18.486Z] [32minfo[39m: [4f154c2a-608e-471f-a72d-e1a0293ad4c4] Validation passed (0 warning(s))
+[2026-12-02T09:55:18.488Z] [32minfo[39m: [4f154c2a-608e-471f-a72d-e1a0293ad4c4] Running stage: SCANNING
+[2026-12-02T09:55:18.492Z] [32minfo[39m: [4f154c2a-608e-471f-a72d-e1a0293ad4c4] ─── Stage 4/6: SCAN ────────────────────────────────
+[2026-12-02T09:55:18.494Z] [32minfo[39m: [4f154c2a-608e-471f-a72d-e1a0293ad4c4] Scanning: /workspace
+[2026-12-02T09:55:18.500Z] [32minfo[39m: [4f154c2a-608e-471f-a72d-e1a0293ad4c4] Scanned 10 file(s) (76 KB)
+[2026-12-02T09:55:18.503Z] [33mwarn[39m: [4f154c2a-608e-471f-a72d-e1a0293ad4c4] ℹ️ [MEDIUM] EXECUTABLE_SCRIPT_OR_LIBRARY in gradlew.bat: Bundled .bat file (executed only inside the sandbox)
+[2026-12-02T09:55:18.505Z] [33mwarn[39m: [4f154c2a-608e-471f-a72d-e1a0293ad4c4] 1 low/medium warning(s) — build continues
+[2026-12-02T09:55:18.507Z] [32minfo[39m: [4f154c2a-608e-471f-a72d-e1a0293ad4c4] Running stage: BUILDING
+[2026-12-02T09:55:18.513Z] [32minfo[39m: [4f154c2a-608e-471f-a72d-e1a0293ad4c4] ─── Stage 5/6: BUILD ───────────────────────────────
+[2026-12-02T09:55:18.559Z] [32minfo[39m: [runtime] Forced runtime: docker (process)
+[2026-12-02T09:55:18.559Z] [32minfo[39m: [4f154c2a-608e-471f-a72d-e1a0293ad4c4] Runtime: docker (isolation=process)
+[2026-12-02T09:55:18.563Z] [33mwarn[39m: [4f154c2a-608e-471f-a72d-e1a0293ad4c4] Maven offline cache: not found — builds require network access (disable --network=none)
+[2026-12-02T09:55:18.566Z] [32minfo[39m: [4f154c2a-608e-471f-a72d-e1a0293ad4c4] Engine: ANDROID_NATIVE
+[2026-12-02T10:20:19.010Z] [31merror[39m: [4f154c2a-608e-471f-a72d-e1a0293ad4c4] Stage BUILDING failed: Build timed out
+[2026-12-02T10:20:19.010Z] [31merror[39m: [4f154c2a-608e-471f-a72d-e1a0293ad4c4] Stage BUILDING failed: Build timed out
+[2026-12-02T10:20:19.024Z] [32minfo[39m: Job 1 completed successfully
