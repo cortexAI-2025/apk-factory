@@ -64,7 +64,11 @@ async function main(): Promise<number> {
   };
 
   let failure: string | undefined;
-  let signing: Record<string, unknown> = { kind: 'debug-key', note: 'Android debug key: installable for testing, never accepted by Google Play' };
+  // AGP does not sign a debug bundle: bundletool signs the APKs it extracts at install time.
+  const unsignedDebugBundle = buildType === 'AAB_DEBUG';
+  let signing: Record<string, unknown> = unsignedDebugBundle
+    ? { kind: 'unsigned-debug-bundle', note: 'debug AAB: not signed by Gradle; bundletool signs the extracted APKs with the debug key at install time' }
+    : { kind: 'debug-key', note: 'Android debug key: installable for testing, never accepted by Google Play' };
   let files: string[] = [];
   let throwAwayDir: string | undefined;
 
@@ -115,7 +119,7 @@ async function main(): Promise<number> {
     if (throwAwayDir) await fs.rm(throwAwayDir, { recursive: true, force: true });
   }
 
-  const inspected = failure ? [] : await inspectAll(files, buildType, expect, true);
+  const inspected = failure ? [] : await inspectAll(files, buildType, expect, !unsignedDebugBundle);
   for (const a of inspected) {
     for (const c of a.checks) process.stdout.write(`[check] ${a.file} ${c.name}: ${c.ok ? 'PASS' : 'FAIL'} — ${c.detail}\n`);
     if (!failure && a.checks.some((c) => !c.ok)) failure = 'CHECKS: artifact failed verification';

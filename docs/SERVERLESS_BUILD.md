@@ -109,6 +109,8 @@ only.
 `build-manifest.json` (`apk-factory/build-manifest@2`): `status`
 (`SUCCESS`/`FAILED`), `failure`, `source` (repository, commit, directory),
 `request` (artifact, mode, expectations), `signing` (`debug-key`,
+`unsigned-debug-bundle` — Gradle does not sign `bundleDebug`; bundletool signs the
+extracted APKs at install time, so a debug AAB has no signature check —
 `provided-keystore` + certificate SHA-256, or `ephemeral-generated-key`),
 `artifacts[]` (file, size, SHA-256, ZIP integrity, package, versionName,
 versionCode, min/target/compile SDK, permissions, debuggable, signature schemes,

@@ -194,3 +194,14 @@ test('local runtime resolves Maven Central through the mirror, plugin portal kep
   const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'runtimes', 'local.runtime.ts'), 'utf8');
   assert.match(src, /APK_FACTORY_MAVEN_MIRROR === 'off'/);
 });
+
+// Regression (self-test on dc7c239): AGP does not sign bundleDebug output, so a debug AAB
+// failed "signature". A debug bundle is checked for everything except the signature.
+test('debug AAB: no signature requirement, every other check still applies', () => {
+  const unsigned = info({ signature: { verified: false, schemes: [], signerSha256: [], signerSubject: [], detail: 'AAB is not signed' } });
+  assert.deepEqual(failed(artifactChecks(unsigned, 'AAB_DEBUG', { packageName: 'pro.afusma.app' }, false)), []);
+  assert.deepEqual(failed(artifactChecks(unsigned, 'AAB_DEBUG', { packageName: 'other.app' }, false)), ['expected-package']);
+  assert.deepEqual(failed(artifactChecks(unsigned, 'AAB', {})), ['signature'], 'a release bundle still needs one');
+  const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'cli', 'factory-finalize.ts'), 'utf8');
+  assert.match(src, /inspectAll\(files, buildType, expect, !unsignedDebugBundle\)/);
+});

@@ -107,7 +107,7 @@ export async function verifyFile(file, { artifact, mode, expect }) {
     signerSha256: normalizeSha256(expect.signer_sha256),
     permissions: normalizePermissions(expect.permissions),
     backendOrigin: expect.backend_origin ? new URL(expect.backend_origin).origin : undefined,
-  }, true);
+  }, buildType !== 'AAB_DEBUG');
   if (expect.sha256) {
     checks.push({ name: 'expected-sha256', ok: info.sha256 === expect.sha256.toLowerCase(), detail: `${info.sha256} vs ${expect.sha256}` });
   }
