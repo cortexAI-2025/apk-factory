@@ -1,0 +1,137 @@
+[
+  {
+    "label": "upload refused with a wrong worker secret (401)",
+    "ok": true,
+    "detail": "HTTP 401"
+  },
+  {
+    "label": "checksum mismatch is rejected (400) and stores nothing",
+    "ok": true,
+    "detail": "HTTP 400 files=0"
+  },
+  {
+    "label": "file name rejected: path traversal name",
+    "ok": true,
+    "detail": "HTTP 400"
+  },
+  {
+    "label": "file name rejected: script name",
+    "ok": true,
+    "detail": "HTTP 400"
+  },
+  {
+    "label": "file name rejected: double extension",
+    "ok": true,
+    "detail": "HTTP 400"
+  },
+  {
+    "label": "file name rejected: empty name",
+    "ok": true,
+    "detail": "HTTP 400"
+  },
+  {
+    "label": "empty artifact is rejected (400)",
+    "ok": true,
+    "detail": "HTTP 400"
+  },
+  {
+    "label": "oversized artifact is refused and leaves no file",
+    "ok": true,
+    "detail": "HTTP network:ECONNRESET files=0"
+  },
+  {
+    "label": "nothing was stored by the rejected uploads",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "label": "valid upload accepted without a client checksum (201)",
+    "ok": true,
+    "detail": "HTTP 201 {\"id\":\"ef690d09-6cda-4f55-bd0c-1b1845289dd5\",\"apkUrl\":\"http://localhost:4000/api/v1/projects/caf1abc7-0578-440d-9b80-fc7"
+  },
+  {
+    "label": "second variant accepted with a matching checksum",
+    "ok": true,
+    "detail": "HTTP 201"
+  },
+  {
+    "label": "build lists both variants, the recommended one first",
+    "ok": true,
+    "detail": "[[\"app-universal-debug.apk\",true],[\"app-arm64-v8a-debug.apk\",false]]"
+  },
+  {
+    "label": "apkUrl points to the authenticated download route, not a static file",
+    "ok": true,
+    "detail": "http://localhost:4000/api/v1/projects/caf1abc7-0578-440d-9b80-fc739809bd11/builds/a29c2b97-3c6a-4694-bb20-8ec88c2c540a/artifacts/ef690d09-6cda-4f55-bd0c-1b1845289dd5/download"
+  },
+  {
+    "label": "API exposes SHA-256 and size but never the storage path",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "label": "files are stored under opaque ids, never under user-supplied names",
+    "ok": true,
+    "detail": "ef690d09-6cda-4f55-bd0c-1b1845289dd5.apk,f771b6c8-f7e4-4feb-a2f9-3611ad87dea9.apk"
+  },
+  {
+    "label": "AAB upload is accepted and stored as .aab",
+    "ok": true,
+    "detail": "HTTP 201 a44624ff-6600-492f-ad08-e5760447ec8a.aab,ef690d09-6cda-4f55-bd0c-1b1845289dd5.apk,f771b6c8-f7e4-4feb-a2f9-3611ad87dea9.apk"
+  },
+  {
+    "label": "owner downloads app-universal-debug.apk with the right bytes",
+    "ok": true,
+    "detail": "HTTP 200"
+  },
+  {
+    "label": "other account gets 404 for app-universal-debug.apk",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "label": "owner downloads app-arm64-v8a-debug.apk with the right bytes",
+    "ok": true,
+    "detail": "HTTP 200"
+  },
+  {
+    "label": "other account gets 404 for app-arm64-v8a-debug.apk",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "label": "unknown artifact id gives 404",
+    "ok": true,
+    "detail": "HTTP 404"
+  },
+  {
+    "label": "malformed artifact id is rejected (400/404)",
+    "ok": true,
+    "detail": "HTTP 400"
+  },
+  {
+    "label": "a finished build no longer accepts artifacts (409)",
+    "ok": true,
+    "detail": "HTTP 409"
+  },
+  {
+    "label": "artifact stored for the project to delete",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "label": "deleting a project removes its artifact files",
+    "ok": true,
+    "detail": "HTTP 200"
+  },
+  {
+    "label": "deleting the account removes every artifact file",
+    "ok": true,
+    "detail": "HTTP 200"
+  },
+  {
+    "label": "the other account is unaffected by that deletion",
+    "ok": true,
+    "detail": ""
+  }
+]
